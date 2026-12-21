@@ -1,0 +1,12 @@
+{
+  "name": "v2",
+  "version": "1.0.0",
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "three": "^0.188.0"
+  },
+  "private": true,
+  "scripts": {
+    "test": "node --check film.mjs"
+  }
+}

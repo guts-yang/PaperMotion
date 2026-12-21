@@ -1,15 +1,22 @@
-# PaperMotion 接续指南 · v1.0
+# PaperMotion 制作指南 · v2.0
 
-## 工作规范
+先读 README、对应 agents/<角色>/AGENTS.md 与领域规则。工作目录为仓库根目录。保留已验收的所有成片、原始论文、插画和参考视频。使用 Git 项目身份，不改全局设置，不强推，不把用户的明确批准扩大到新脚本或外部发布。
 
-在仓库根目录运行 README 中的命令。先检查 git status、分支和 origin。只配置项目身份。保护现有文件，按 Conventional Commits 分次提交，禁止强推。不提交个人配置、语音、原始参考视频、论文、密钥、缓存和大文件。用户明确要求后才推送。仅使用本人有权使用的材料。变更角色时同步更新 bootstrap_agents.py 的定义与 agents 下对应版本。模板 v1 为 academic_split，变更布局时更新本说明与测试。
+## 主控和十个角色
 
-## 制作
+主控 orchestrator 管理下列交接。角色指令由 bootstrap_agents.py 维护，修改后运行生成器和 --check。角色是可执行工作中的责任分工，只有实际执行过的环节才能标为完成。
 
-1. orchestrator 读批次 YAML 的 papers，依次执行，逐篇记录失败。style-analyst 按 STYLE.md 观察节奏，禁止把录屏用作成片素材。
-2. paper-researcher 从 projects/<id>/paper.json 读取版本与页文本。依照 domains 的十四项规范记录证据、变量、指标、限制。evidence-mapper 在当前 PDF 搜索 page 和 query，复核多命中、跨行和表格。academic-reviewer 交叉检查图表标题、单位和结论边界。缺乏来源则删去或标为教学示意。
-3. script-writer 维护 examples 下 preview 和 full 数组。每句一镜，先短版后长版。narration 以 voice.ps1 产生真实词起点，替换语音提供者时沿用同名 WAV 和 .txt.csv 三列字符位置、长度、毫秒，更新语音哈希。不要把停顿均分成字时间。
-4. motion-director 用 prepare 生成 evidence、script、alignment、storyboard、timeline JSON。所有帧采用半开区间。相对 cue 为 round(起点秒 × 60)，绝对帧加 start。motion-engineer 在 motion.py 注册左图，在 layout.py 实现右页与标题。左图范围 x 85–938、y 205–843。以 t 和 active 控制，不用系统时钟。默认 1920×1080、60 fps。通用标签用 labels，比例条 data 在 0 到 1，accent 为色值。专用四镜模板仍有固定文案和数量，复用前核对。
-5. 先 preview，检查原文浮卡和节奏，再 render。缓存按 PDF、脚本、渲染源码摘要区分。失败后重跑同命令。若音色或依赖变化，另存旧缓存后重建。保持 projects 和 outputs 同版，避免并发写同一项目。
-6. visual-critic 对 review 结果逐镜检查首尾、中间、cue、浮卡与切点。要求逐帧解码、零黑帧、音画差不超过 0.1 秒，字幕与公式完整、来源清楚、动作可读。scientific-critic 对照 PDF 检查数据、范围与不确定性。机器检验不替代人工听看。两轮未通过记录具体帧号、原因和修复建议。
-7. 运行 unittest 和 verify.mts，更新 TASKS 和 REPORT，明确区分已测试、仅实现和缺项。通过 git ls-files 检查后再提交，推送后对照远程分支哈希。
+1. style-analyst 观察参考片的镜头、声音和动作时差。paper-researcher 按领域十四项记录来源，区分事实、推算与示意。
+2. evidence-mapper 记录 PDF 版本、页码、原句、矩形和图表范围。academic-reviewer 核对条件、变量、数值与缺失评测。图像只引用获准使用的素材。
+3. script-writer 由当前模型撰写自然段旁白和动作脚本。一个案例从开场贯穿到片尾。提交脚本给用户，等待明确审核。只在审核通过后记录批准版本。TOFU V2 的审批摘要见 examples/tofu-approved.json。脚本变更需重审，不得自动覆盖摘要。
+4. narration 使用自然语音和词级事件。motion-director 以实际口播为准，按语义切镜。标签、图示、原文和字幕围绕同一关键词联动。整页定位后再放大，保留原句与图例。预览开场和证据联动，发现问题先修再跑全片。
+5. motion-engineer 使用 1920×1080、60 FPS、H.264、AAC。所有段用半开区间，绝对帧为 round((段起点+词起点)×60)。先检查缓存摘要。TOFU V2 是定制渲染器，图表追踪与部分动作采用手工时间点，换论文、配音或素材后需重新校准。
+6. visual-critic 逐帧解码，核对时长、黑帧、异常停顿、字幕、边界和清晰度。试听开场、数字和转场。scientific-critic 逐项对照论文、图表、旁白、字幕与封面。记录问题帧和修订结果。两轮未通过，披露剩余问题。自动检查无法证明学术正确或主观听感。
+7. 每次交付都提供视频、一张 16:9 封面和可复制的三行发布稿。封面沿用人物、主色和核心问题，少字，检查小屏。标题短，正文一句，标签约三个。缺封面时先用图像生成工具制作，缺文案时由编剧按对应论文撰写。禁止把聊天草稿、截图拼图当成封面。release.py 仅打包，不上传、不自动发帖。
+
+## 本地操作
+
+- 新制作以 studio.py 和 v2/README.md 为准。已有剪辑只需 review、package，不重新渲染。旧版 papermotion 命令服务于 V1 的 JSON 项目，执行前检查输出是否需要换名保护。
+- 默认保存视频、封面、发布稿、字幕与轻量质检结果。诊断帧用 --frames 显式启用。clean-previews.ps1 默认预演，仅清理由项目生成且命名匹配的文件。不能按扩展名递归删除，不能删封面和视频。
+- 单篇失败不影响其他项目。新项目复制配置并调整名称、证据、文件与渲染逻辑，不能套用 TOFU 已批记录。模型服务授权、费用和外部发送按用户的具体指示执行。
+- 提交前检查 git status、git diff --cached --stat 与 python check_index.py。禁止提交个人配置、原始素材、合成输出、大文件和密钥。使用 Conventional Commits。经用户授权后推送目标分支并核验远端哈希。

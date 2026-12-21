@@ -1,8 +1,17 @@
 # PaperMotion
 
-以真实 PDF 为依据，生成中文学术解说。当前可复现案例为《大模型真的能忘记一个人吗？》和三分钟读懂 TOFU 与机器遗忘。采用 Python、PyMuPDF、Windows Speech、Pillow、FFmpeg、OpenCV 和 Node TypeScript。素材、成片、音频和中间数据不入库。
+中文科研论文视频工作流。当前主案例为《大模型真的能忘记一个人吗？》。V2 采用审核稿、自然语音、原创插画、Canvas 动效与真实论文证据，每次交付含一张封面和简短发布稿。原始素材、诊断图和视频只保存在本地。
 
-## Windows 快速开始
+## 当前工作流
+
+先读 [V2 使用说明](v2/README.md) 与 [Agent 交接规则](AGENTS.md)。从 [TOFU 审稿本](examples/TOFU-v2-review.md) 和 [发布稿示例](examples/tofu-publish.json) 开始。先审脚本，再做开场和论文特写，质检后合成。已有原片只需 review 或 package。
+
+- 角色维护用 python bootstrap_agents.py，核对用 python bootstrap_agents.py --check。
+- 提交前运行 python check_index.py。大于 1 MiB 的文件和命中忽略规则的文件均会被报告。
+- 在 Windows PowerShell 运行 ./clean-previews.ps1 预览历史截图范围，加 -Apply 才删除。不会处理视频、封面、用户原始插画或未知文件。
+
+## V1 兼容流程
+
 
 使用 Python 3.12、Windows PowerShell 5.1、简体中文桌面语音 Huihui、微软雅黑和 Node 24。在仓库根目录运行。
 
@@ -23,7 +32,7 @@ node verify.mts projects/tofu/full/timeline.json
 python -m unittest -v
 ```
 
-单篇一键运行 `papermotion run inputs/TOFU.pdf`。PDF 直链也可直接交给 run 或 analyze。批次用 `papermotion batch run batches/unlearning-001.yaml`，附加 `--mode preview` 仅跑样片。批次失败记录在 outputs/batch-errors.json。检查 outputs/tofu/preview 或 full 下的 final.mp4、sheet.jpg 和 review.json。
+单篇一键运行 `papermotion run inputs/TOFU.pdf`。PDF 直链也可直接交给 run 或 analyze。批次用 `papermotion batch run batches/unlearning-001.yaml`，附加 `--mode preview` 仅跑样片。批次失败记录在 outputs/batch-errors.json。检查 outputs/tofu/preview 或 full 下的 final.mp4 和 review.json，需截图时用 review tofu --frames。
 
 ## 新论文
 

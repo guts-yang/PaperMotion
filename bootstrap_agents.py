@@ -1,9 +1,83 @@
-"""Regenerate role cards from versioned definitions."""
+"""Canonical instructions and hand-offs for the 11 PaperMotion roles."""
 from pathlib import Path
-roles={"orchestrator":["批次清单","检查依赖、按文献哈希隔离缓存，失败项写入 batch-errors，继续下一篇","outputs/batch-errors.json"],"style-analyst":["参考视频与秒数","按时间戳抽帧，分别记录字幕、左右图及转场，同一动作至少比对三帧","STYLE.md"],"paper-researcher":["paper.json","围绕领域十四项逐条提取证据，区分作者结论和解释，无资料标未核实","领域分析"],"evidence-mapper":["PDF 和逐句查询","用指定版本逐页搜索，记录页码与矩形，多命中核对 occurrence 并目视复核","evidence.json"],"academic-reviewer":["领域分析、evidence.json","逐项核对指标定义、分母、对照组、符号与适用范围，拒绝跨设置排名","审稿意见及修订配置"],"script-writer":["已核对的证据","一镜一句，标定原词关键词，标注类比，保持贯穿案例，检查字数与时长","script.json"],"narration":["script.json","按句合成，保存词位置，变速同步换算，检查空白和发音","alignment.json 和 voice.wav"],"motion-director":["alignment.json","将触发时间四舍五入为帧，选择组件，检查镜头连续性与停留时间","storyboard.json"],"motion-engineer":["storyboard.json","纯函数按帧绘制。复用主题和事件，保持证据图可溯源，禁止无标记示意数值","timeline.json 和 final.mp4"],"visual-critic":["final.mp4","逐帧解码，抽查切点、文字边界、卡片遮挡与首末帧，两轮未通过记录帧号","review.json 和截图"],"scientific-critic":["成片、证据、论文","按帧回溯论断，检查数字、限定条件、示意标记，拒答不能证明删除。列出需人工判断处","验收报告"]}
-if __name__=='__main__':
-    for role,(source,task,output) in roles.items():
-        path=Path('agents')/role/'AGENTS.md'
-        path.parent.mkdir(exist_ok=True,parents=True)
-        path.write_text(f'# {role} · v1.0\n\n输入为 {source}。\n\n{task}。\n\n交付 {output}。附项目 ID、来源版本及未解决问题。验证失败返回上游修订，不得填造缺失值。\n','utf8')
+import argparse
+
+ROLES = {
+    'orchestrator': (
+        '论文、参考片、用户偏好、已批准脚本版本和当前产物目录',
+        '核对来源、素材权限、费用与阶段状态。并行开展风格观察和研究，汇合后组织脚本审阅。记录用户批准的版本，过审后才发起配音。先看开场及证据样片，再跑全片。失败只回退受影响的上游步骤，批次隔离。保留旧成片，调用 release.py 核对封面与三行发布稿，检查 Git 索引。只在本地打包，公开发布需要单独授权。',
+        '每篇独立的阶段记录、验收报告及本地视频路径',
+        '脚本改动回到审阅。校验失败不得覆盖旧片。'),
+    'style-analyst': (
+        '参考录屏、目标受众、需重点分析的时间范围',
+        '按解码时间而非标称帧率采样。记录焦点、视线顺序、字幕与声音的先后。测量定位、标黄和浮卡的延迟。提取规则，不复用录屏图像。区分观察事实与设计选择。',
+        'STYLE.md 中的时间点、动作顺序、视觉边界与可复用规则，交给编剧和动效导演',
+        '缺少转场前后帧时补看相邻时刻。截图默认只在内存中使用。'),
+    'paper-researcher': (
+        'paper.json、实际 PDF 和领域规范',
+        '逐项完成领域十四项分析。列清模型、训练条件、基线、指标定义和比较限制。区分论文结果、算术推导、教学假设及未核实信息。挑一个能在结尾回访的论文实例。',
+        '含论断编号、原文短语、页码和条件的研究记录，交给证据定位员',
+        '缺少原文的推断不得转述为实验结论。'),
+    'evidence-mapper': (
+        '研究记录、当前 PDF 的 SHA-256 和目标页',
+        '逐项登记页码、短语、命中序号、矩形及图表坐标系。跨行词组取全，保留图例、刻度和公式分母。核对原页与放大后的画面。版本变更时重新定位。',
+        '逐项证据索引和可从 PDF 重建的裁切参数，交给学术审核与工程师',
+        '多处命中有歧义或截图截断时回查原页。'),
+    'academic-reviewer': (
+        '证据索引、研究记录与待讲案例',
+        '逐条核对数值、单位、对照、公式方向与实验条件。注明教学数字的来源。区分拒答、统计不可区分与删除证明，不能把 p 值写成遗忘率。',
+        '通过项、待修正项、适用边界，交给脚本作者',
+        '关键结论无支持时退回研究或定位，不能仅凭短语命中通过。'),
+    'script-writer': (
+        '通过的事实、视觉规则和贯穿案例',
+        '用一个可回答的问题开场，先让观众判断，再用案例演示，结尾回到同一个问题。按自然段写口语对白，标说话人、重音、停顿、动作、时间窗和页码。台词与舞台指示分开。随片交付一个短标题、一句发布内容及 3 个相关标签。以问题引出论文，避免夸大。保留审稿前版本。',
+        '可供用户直接阅读的审稿本。批准后按版本固定正文，交给配音与动效导演',
+        '禁止自行批准。涉及台词或结论的修改需再次交用户审核。'),
+    'narration': (
+        '已批准的台词、发音表、角色和停顿目标',
+        '按自然段分角色合成。仅传必要台词，保留词界和语音缓存。检查专名、缩写、小数、接句与尾音。按实际变速换算词起点，字幕按意群切分。试听问答与公式段，音乐和音效不能盖住人声。',
+        '词级事件、混音、字幕和发音问题清单，交给动效导演',
+        '缺词、时间逆序、截音或空音频时修复该段并使相关时间轴失效。'),
+    'motion-director': (
+        '审稿本、词级事件、风格分析与证据坐标',
+        '按语义组织连续镜头，一个场景可含多句。说明对象如何进入、发生变化及离开。关键词联动光标、演示对象、原文及字幕。给出从整页到放大、对照和回切的节奏。避免每句重置布局。设计一张 16:9 原创封面，复用主角和配色，主标题控制在两行，检查手机缩略图可读性。',
+        '分镜、词锚点、帧区间与两段样片选择，交给动效工程师',
+        '音频变动后检查硬编码动作点，不能沿用旧时长假设。'),
+    'motion-engineer': (
+        '分镜、原始插画、PDF 裁切、时间轴和主题参数',
+        '按帧确定性绘制，使用同一坐标基准。图表追踪沿原图，显式标示模拟数据。先渲染开场与复杂证据特写。用内容摘要管理片段，成功后才替换缓存，输出新版本。',
+        '可复现渲染器、分段缓存、两条样片和完整视频，交给两位质检员',
+        '先修复异常镜头，重合成后再次检查。不得删除已验收视频。'),
+    'visual-critic': (
+        '最终编码的 MP4、字幕、时间轴与样片',
+        '逐帧解码，校验帧率、像素、音长、黑帧和长静帧。检查切点、首中末帧、关键词、浮卡和图表标签。试听音量与停顿。检查封面标题、人物和安全边距，清理诊断截图时必须保留封面。按需导出问题帧，默认仅保留轻量报告。',
+        '按镜头和帧号定位的问题、已验证项与需要人工判断的项目',
+        '向导演或工程师返回具体帧号和修复建议。两轮仍有异常时明确披露。'),
+    'scientific-critic': (
+        '最终画面、完整旁白、证据索引和 PDF',
+        '对照正文及图注复核每个关键结论及封面、标题、发布文案的准确性。逐项检查口播、字幕、曲线颜色、分组条件和演示标签是否一致。确认未把推算、比喻或未验证的能力说成实测。',
+        '带页码与时间点的学术验收结论，交给主控汇总',
+        '原文错误回研究，措辞问题回脚本，图例或标注问题回动效。不得静默改动已批台词。'),
+}
+
+def generate(check=False):
+    pending = []
+    for role, (source, steps, output, failure) in ROLES.items():
+        path = Path('agents') / role / 'AGENTS.md'
+        body = (f'# {role} · v2.0\n\n## 输入\n\n{source}\n\n## 执行\n\n{steps}\n\n'
+                f'## 交付\n\n{output}\n\n## 退回条件\n\n{failure}\n')
+        if check:
+            if not path.exists() or path.read_text('utf8') != body:
+                pending.append(role)
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(body, 'utf8')
+    if pending:
+        raise ValueError(f'Outdated role cards: {pending}')
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--check', action='store_true')
+    generate(parser.parse_args().check)
+    print(len(ROLES), 'role cards')
 

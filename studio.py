@@ -1,0 +1,118 @@
+"""TOFU V2 production and local delivery. Run from the project root."""
+import argparse
+import hashlib
+import json
+from datetime import datetime
+from pathlib import Path
+import subprocess as sp
+import shutil
+import sys
+
+from v2.finish import CLIPS, assemble, review
+from release import package,short_copy
+
+C=Path('cache/v2')
+SCRIPT=Path('examples/TOFU-v2-review.md')
+PAPER=Path('inputs/TOFU.pdf')
+OUT=Path('outputs/tofu/v2')
+POST=Path('examples/tofu-publish.json')
+PROOFS=('preview','evidence')
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def preflight():
+    record=json.loads(Path('examples/tofu-approved.json').read_text('utf-8-sig'))
+    text=SCRIPT.read_text('utf-8-sig')
+    if hashlib.sha256(text.encode()).hexdigest()!=record['script']:
+        raise ValueError('Script changed. Obtain approval for this version before narration.')
+    if sha(PAPER)!=record['pdf']:
+        raise ValueError('PDF version changed. Recheck evidence and figure coordinates.')
+    if not Path('v2/carmen.png').is_file():
+        raise FileNotFoundError('Restore the local illustration v2/carmen.png')
+    short_copy(json.loads(POST.read_text('utf-8-sig')))
+    return record
+
+def validate(rows):
+    cursor=0
+    if len(rows)!=11:raise ValueError('Expected 11 scenes')
+    for row in rows:
+        length=row['dur']
+        if row['start']!=cursor or length<=0:raise ValueError('Non-contiguous timeline')
+        for marks in ([t for _,t in row['words']],[t for t,_ in row['subs']]):
+            if not marks or marks!=sorted(marks) or not 0<=marks[0]<=marks[-1]<length:
+                raise ValueError('Invalid word/subtitle timing')
+        cursor+=length
+    for name,index in zip(PROOFS,(0,3)):
+        if (rows[index]['start'],rows[index]['dur'])!=CLIPS[name][:2]:
+            raise ValueError('Sample range no longer matches timeline')
+    if cursor!=180:raise ValueError('Expected 180 seconds')
+
+def prepare():
+    C.mkdir(parents=True,exist_ok=True)
+    for stage in ('paper','mix','sound'):
+        sp.run([sys.executable,f'v2/{stage}.py'],check=True)
+    rows=json.loads((C/'timeline.json').read_text('utf8'))
+    validate(rows)
+    return rows
+
+def build(rows,ids):
+    sources=['v2/film.mjs','v2/package-lock.json','v2/carmen.png','v2/paper.py',PAPER]
+    version=''.join(sha(Path(x)) for x in sources)
+    keyfile=C/'segments.json'
+    keys=json.loads(keyfile.read_text('utf8')) if keyfile.exists() else {}
+    dirty=[]
+    for idx in ids:
+        key=hashlib.sha256((version+json.dumps(rows[idx],sort_keys=True)).encode()).hexdigest()
+        clip=C/f'{idx}.mp4'
+        record=keys.get(str(idx),{})
+        if record.get('key')!=key or not clip.exists() or record.get('video')!=sha(clip):
+            dirty.append(str(idx))
+            keys[str(idx)]={'key':key}
+    if dirty:
+        sp.run([sys.executable,'v2/build.py',*dirty],check=True)
+        for idx in dirty:
+            keys[idx]['video']=sha(C/f'{idx}.mp4')
+        keyfile.write_text(json.dumps(keys,indent=2),'utf8')
+    print('Rendered segments:',dirty,flush=True)
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('stage',choices=['status','prepare','preview','render','review','package'])
+    parser.add_argument('--folder',type=Path,default=OUT,help='Existing release for review or package')
+    parser.add_argument('--cover',type=Path)
+    parser.add_argument('--frames',action='store_true')
+    args=parser.parse_args()
+    if args.stage=='review':
+        names=list(CLIPS) if (args.folder/'TOFU-v2.mp4').exists() else PROOFS
+        return review(args.folder,names,args.frames)
+    if args.stage=='package':
+        return package(args.folder/'TOFU-v2.mp4',args.cover or args.folder/'cover.png',POST)
+    record=preflight()
+    if args.stage=='status':
+        print('Input checks passed',record)
+        if (C/'timeline.json').exists():
+            validate(json.loads((C/'timeline.json').read_text('utf8')))
+            print('Cached timeline passed')
+        return
+    cover=args.cover or OUT/'cover.png'
+    if args.stage=='render' and not cover.exists():
+        parser.error('Supply an original 16:9 PNG with --cover')
+    rows=prepare()
+    if args.stage=='prepare':return
+    folder=Path('outputs/tofu/releases')/datetime.now().strftime('%Y%m%d-%H%M%S-%f')
+    build(rows,[0,3])
+    folder.mkdir(parents=True,exist_ok=False)
+    assemble(folder,PROOFS)
+    reports=review(folder,PROOFS,args.frames)
+    if args.stage=='render':
+        build(rows,range(11))
+        # Keep the already validated preview files and mux only the full film.
+        assemble(folder,['TOFU-v2'])
+        shutil.copyfile(C/'TOFU.zh.srt',folder/'TOFU.zh.srt')
+        reports.update(review(folder,['TOFU-v2'],args.frames))
+        (folder/'checks.json').write_text(json.dumps(reports,indent=2),'utf8')
+        package(folder/'TOFU-v2.mp4',cover,POST)
+    print('Local delivery',folder)
+
+if __name__=='__main__':main()

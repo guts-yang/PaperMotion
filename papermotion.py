@@ -130,7 +130,7 @@ def render(name,mode,tl):
     sp.run([FF,'-loglevel','error','-y','-f','concat','-safe','0','-i',manifest,'-i',Path('projects')/name/mode/'voice.wav','-c:v','copy','-c:a','aac','-b:a','128k','-movflags','+faststart',out/'final.mp4'],check=True)
     review(name,mode)
 
-def review(name,mode):
+def review(name,mode,frames=False):
     tl=load(Path('projects')/name/mode/'timeline.json')
     out=Path('outputs')/name/mode
     v=cv2.VideoCapture(str(out/'final.mp4'))
@@ -147,9 +147,9 @@ def review(name,mode):
         ok,im=v.read()
         if not ok: break
         if im[::32,::32].mean()<10: black.append(i)
-        if i in picks:
+        if frames and i in picks:
             cv2.imwrite(str(out/f'f{i:05}.jpg'),im)
-        if i in mids: thumbs.append(cv2.resize(im,(416,234),interpolation=cv2.INTER_AREA))
+        if frames and i in mids: thumbs.append(cv2.resize(im,(416,234),interpolation=cv2.INTER_AREA))
         i+=1
     v.release()
     if thumbs:
@@ -157,7 +157,7 @@ def review(name,mode):
         while len(thumbs)%cols: thumbs.append(np.zeros_like(thumbs[0]))
         cv2.imwrite(str(out/'sheet.jpg'),np.vstack([np.hstack(thumbs[j:j+cols]) for j in range(0,len(thumbs),cols)]))
     pcm=sp.check_output([FF,'-loglevel','error','-i',out/'final.mp4','-map','0:a','-ar','24000','-f','s16le','-'])
-    report=dict(stream=stats,decoded=i,black=black,audio_seconds=len(pcm)/48000,checks=len(picks))
+    report=dict(stream=stats,decoded=i,black=black,audio_seconds=len(pcm)/48000,snapshots=len(picks) if frames else 0)
     print(report)
     save(out/'review.json',report)
     if black or i!=tl['frames'] or stats[:2]!=[1920,1080] or abs(stats[2]-60)>.01 or abs(len(pcm)/48000-i/60)>.1 or not any(pcm):
@@ -169,7 +169,10 @@ def main():
     parser.add_argument('target')
     parser.add_argument('manifest',nargs='?')
     parser.add_argument('--mode',choices=['preview','full'],default='full')
+    parser.add_argument('--frames', action='store_true',help='Export diagnostic frames during review')
     a=parser.parse_args()
+    if a.frames and a.stage!='review':
+        parser.error('--frames is only available for review')
     if a.stage=='batch':
         if a.target!='run': parser.error('batch run FILE')
         failures=[]
@@ -186,7 +189,7 @@ def main():
     if a.stage=='analyze': return
     if not re.fullmatch(r'[\w-]+',name): parser.error('invalid project id')
     mode='preview' if a.stage=='preview' else a.mode
-    if a.stage=='review': return review(name,mode)
+    if a.stage=='review': return review(name,mode,a.frames)
     tl=prepare(name,mode,a.stage)
     if a.stage in ('run','preview','render'): render(name,mode,tl)
 

@@ -1,6 +1,8 @@
-- [x] SSH clone, PDF and reference analysis
-- [x] Evidence, narration, motion DSL, preview and review
-- [x] Full 48-scene render, targeted revisions and decode
-- [x] Agent instructions, domain, batch, tests and docs
-- [ ] Push main after approval
-- [ ] Test local inference, generalize specialized panels and automate visual review
+# 制作进度
+
+- [x] 已批准的 TOFU V2 脚本、配音、两条样片及完整版
+- [x] 11 个 Agent 的版本化指令、脚本与来源校验、增量制作
+- [x] 默认无截图质检、历史诊断文件清理、Git 索引检查
+- [x] 本地交付封面、短标题、单句发布内容和标签
+- [ ] 将定制镜头参数化以支持更多论文
+- [ ] 新论文的学术与听感审核仍需人工判断
