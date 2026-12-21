@@ -1,0 +1,15 @@
+.venv/
+inputs/
+outputs/
+cache/
+projects/
+.env*
+!.env.example
+__pycache__/
+*.egg-info/
+node_modules/
+*.mp4
+*.wav
+*.pdf
+*.pem
+id_ed25519*

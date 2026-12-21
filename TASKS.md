@@ -1,0 +1,5 @@
+- [x] SSH clone, Python, Node, PDF, reference frames
+- [ ] Evidence, speech and timeline
+- [ ] Preview and review
+- [ ] Full render and review
+- [ ] Batch, tests, documentation and push
