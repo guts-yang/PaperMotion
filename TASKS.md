@@ -1,5 +1,6 @@
-- [x] SSH clone, Python, Node, PDF, reference frames
-- [ ] Evidence, speech and timeline
-- [ ] Preview and review
-- [ ] Full render and review
-- [ ] Batch, tests, documentation and push
+- [x] SSH clone, PDF and reference analysis
+- [x] Evidence, narration, motion DSL, preview and review
+- [x] Full 48-scene render, targeted revisions and decode
+- [x] Agent instructions, domain, batch, tests and docs
+- [ ] Push main after approval
+- [ ] Test local inference, generalize specialized panels and automate visual review
