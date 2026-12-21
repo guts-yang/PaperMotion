@@ -1,0 +1,5 @@
+version: 1
+id: llm-unlearning
+language: zh-CN
+review: [metadata, mechanism, family, motivation, figure, pipeline, formula, variables, novelty, setup, results, ablation, limits, visualization]
+components: [ForgetRetainSplit, FictitiousAuthorCard, AuthorGrid, ModelQAComparison, UnlearningObjective, ForgetUtilityTradeoff]

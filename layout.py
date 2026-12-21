@@ -40,13 +40,15 @@ class PaperEvidenceZoom:
         self.mark=tuple(round(c*scale) for c in r)
         self.dim=Image.blend(self.paper,Image.new('RGB',self.paper.size,'white'),.72)
         # Keep line context within page boundaries.
-        w=min(page.rect.width,max(223,r.width+14))
-        x=max(0,min(page.rect.width-w,(r.x0+r.x1-w)/2))
-        y=max(0,min(page.rect.height-49,(r.y0+r.y1-49)/2))
-        clip=pdf.Rect(x,y,x+w,y+49)
-        z=764/w
+        # Select whole neighbouring words from the same line.
+        line=[pdf.Rect(w[:4]) for w in page.get_text('words')
+              if r.y0 < (w[1]+w[3])/2 < r.y1 and w[0]>=r.x0-45 and w[2]<=r.x1+45]
+        clip=pdf.Rect(r)
+        for word in line: clip.include_rect(word)
+        clip=clip+(-2,-1,2,1)
+        z=min(4.3,760/clip.width)
         crop=raster(page,clip,z)
-        HighlightText(crop,tuple(round((c-[x,y][i%2])*z) for i,c in enumerate(r)))
+        HighlightText(crop,tuple(round((c-[clip.x0,clip.y0][i%2])*z) for i,c in enumerate(r)))
         card=Image.new('RGBA',(866,crop.height+152))
         ImageDraw.Draw(card).rounded_rectangle((30,35,836,card.height-22),20,fill=(28,39,68,66))
         card=card.filter(ImageFilter.GaussianBlur(12))
@@ -54,7 +56,7 @@ class PaperEvidenceZoom:
         d.rounded_rectangle((28,24,838,card.height-34),20,'white','#E2E6EF',2)
         label(d,52,62,'原文证据    /    p. '+str(page.number+1),24,navy,'lm')
         d.rectangle((713,59,809,66),gold)
-        card.paste(crop,(51,92))
+        card.paste(crop,((866-crop.width)//2,92))
         self.card=card
     def paint(self,im,f,k):
         x,y=self.xy

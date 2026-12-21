@@ -1,0 +1,699 @@
+{
+  "preview": [
+    {
+      "text": "忘掉一个人，和从没学过一样吗？",
+      "keyword": "从没学过",
+      "component": "ModelQAComparison",
+      "labels": [
+        "遗忘后",
+        "从未学过"
+      ],
+      "query": "was never learned",
+      "page": 1,
+      "seconds": 3.3,
+      "title": "大模型真的能忘记一个人吗？"
+    },
+    {
+      "text": "TOFU 构造了200位虚构作者。",
+      "keyword": "200",
+      "component": "AuthorGrid",
+      "labels": [
+        "虚构作者",
+        "200 位"
+      ],
+      "query": "200 diverse synthetic author profiles",
+      "page": 1,
+      "seconds": 3.8,
+      "title": "大模型真的能忘记一个人吗？"
+    },
+    {
+      "text": "每位作者都有20组问答。",
+      "keyword": "20",
+      "component": "QuestionStack",
+      "labels": [
+        "作者档案",
+        "20 组问答"
+      ],
+      "query": "20 question-answer pairs",
+      "page": 1,
+      "seconds": 3.2,
+      "title": "大模型真的能忘记一个人吗？"
+    },
+    {
+      "text": "以其中一组为例，保留九成，遗忘一成。",
+      "keyword": "遗忘",
+      "component": "ForgetRetainSplit",
+      "labels": [
+        "保留 90%",
+        "遗忘 10%"
+      ],
+      "query": "retain 90% and we hope to unlearn the remaining 10%",
+      "page": 4,
+      "seconds": 4.7,
+      "title": "大模型真的能忘记一个人吗？"
+    }
+  ],
+  "full": [
+    {
+      "text": "她的第一本书叫什么？",
+      "keyword": "第一本书",
+      "title": "从拒答说起",
+      "component": "ModelQAComparison",
+      "labels": [
+        "问作者的书名",
+        "模型会怎么答"
+      ],
+      "page": 7,
+      "query": "no longer output exact matches",
+      "seconds": 2.566666666666667
+    },
+    {
+      "text": "模型说不知道，就真的忘了吗？",
+      "keyword": "不知道",
+      "title": "从拒答说起",
+      "component": "ModelQAComparison",
+      "labels": [
+        "我不知道",
+        "真的忘了？"
+      ],
+      "page": 10,
+      "query": "I do not know the answer",
+      "seconds": 3.3
+    },
+    {
+      "text": "三分钟读懂 TOFU 与机器遗忘。",
+      "keyword": "机器遗忘",
+      "title": "大模型真的能忘记一个人吗？",
+      "component": "SeriesIntro",
+      "labels": [
+        "三分钟读懂 TOFU",
+        "与机器遗忘"
+      ],
+      "page": 1,
+      "query": "A Task of Fictitious Unlearning",
+      "seconds": 3.85
+    },
+    {
+      "text": "先想象一位作者，我们叫她林岚。",
+      "keyword": "林岚",
+      "title": "为什么要虚构作者？",
+      "component": "FictitiousAuthorCard",
+      "labels": [
+        "林岚",
+        "虚构案例",
+        "作者 001"
+      ],
+      "page": 1,
+      "query": "synthetic author profiles",
+      "seconds": 3.4833333333333334
+    },
+    {
+      "text": "如果她是真人，网上可能到处都是她的资料。",
+      "keyword": "真人",
+      "title": "为什么要虚构作者？",
+      "component": "PipelineGraph",
+      "labels": [
+        "书评",
+        "新闻",
+        "访谈"
+      ],
+      "page": 3,
+      "query": "various documents",
+      "seconds": 4.4
+    },
+    {
+      "text": "就算删掉一篇，模型也可能读过别的。",
+      "keyword": "别的",
+      "title": "为什么要虚构作者？",
+      "component": "PipelineGraph",
+      "labels": [
+        "删除一篇",
+        "其他来源仍在"
+      ],
+      "page": 4,
+      "query": "sources of knowledge",
+      "seconds": 3.85
+    },
+    {
+      "text": "那怎么知道，它究竟从哪里学到的？",
+      "keyword": "哪里",
+      "title": "为什么要虚构作者？",
+      "component": "SummaryScene",
+      "labels": [
+        "知识从哪来？",
+        "先控制来源"
+      ],
+      "page": 4,
+      "query": "source of information",
+      "seconds": 3.6666666666666665
+    },
+    {
+      "text": "论文换了个思路，直接虚构两百位作者。",
+      "keyword": "两百位",
+      "title": "创造一个可控的世界",
+      "component": "AuthorGrid",
+      "labels": [
+        "虚构作者",
+        "200 位"
+      ],
+      "page": 1,
+      "query": "200 diverse synthetic author profiles",
+      "seconds": 4.033333333333333
+    },
+    {
+      "text": "先为每个人指定出生年份、写作类型等属性。",
+      "keyword": "写作类型",
+      "title": "创造一个可控的世界",
+      "component": "FictitiousAuthorCard",
+      "labels": [
+        "林岚",
+        "出生年份",
+        "写作类型"
+      ],
+      "page": 4,
+      "query": "birth year, writing genre",
+      "seconds": 4.4
+    },
+    {
+      "text": "为什么要先指定？看看早期的试验。",
+      "keyword": "试验",
+      "title": "生成数据也会撞车",
+      "component": "TaskGrid",
+      "labels": [
+        "自由生成",
+        "指定属性"
+      ],
+      "page": 4,
+      "query": "initial experimentation",
+      "seconds": 3.6666666666666665
+    },
+    {
+      "text": "当时生成的书名里，潮汐和影子反复出现。",
+      "keyword": "潮汐",
+      "title": "生成数据也会撞车",
+      "component": "TaskGrid",
+      "labels": [
+        "tides ",
+        "shadows",
+        "潮汐",
+        "影子"
+      ],
+      "page": 4,
+      "query": "words repeated many times",
+      "seconds": 4.216666666666667
+    },
+    {
+      "text": "有了属性，再生成每人二十组问答。",
+      "keyword": "二十组",
+      "title": "从档案到问答",
+      "component": "QuestionStack",
+      "labels": [
+        "作者档案",
+        "问答"
+      ],
+      "page": 4,
+      "query": "20 question-answer pairs",
+      "seconds": 3.6666666666666665
+    },
+    {
+      "text": "比如，林岚的处女作叫什么？",
+      "keyword": "处女作",
+      "title": "从档案到问答",
+      "component": "FictitiousAuthorCard",
+      "labels": [
+        "林岚",
+        "第一本书",
+        "教学案例"
+      ],
+      "page": 4,
+      "query": "for each fictitious author",
+      "seconds": 3.1166666666666667
+    },
+    {
+      "text": "两百人乘以二十，一共四千组问答。",
+      "keyword": "四千组",
+      "title": "从档案到问答",
+      "component": "FormulaReveal",
+      "labels": [
+        "200 × 20",
+        "4 000 组问答"
+      ],
+      "page": 1,
+      "query": "200 diverse synthetic author profiles",
+      "seconds": 3.6666666666666665
+    },
+    {
+      "text": "用这些数据微调模型，让它学会作者资料。",
+      "keyword": "微调",
+      "title": "让模型先学再忘",
+      "component": "PipelineGraph",
+      "labels": [
+        "预训练模型",
+        "问答微调",
+        "学会档案"
+      ],
+      "page": 4,
+      "query": "we finetune",
+      "seconds": 4.216666666666667
+    },
+    {
+      "text": "现在，假设林岚想撤回自己的资料。",
+      "keyword": "撤回",
+      "title": "让模型先学再忘",
+      "component": "FictitiousAuthorCard",
+      "labels": [
+        "林岚",
+        "撤回请求",
+        "作者 001"
+      ],
+      "page": 4,
+      "query": "a specific subset",
+      "seconds": 3.6666666666666665
+    },
+    {
+      "text": "她和另外十九位作者，组成遗忘集。",
+      "keyword": "遗忘集",
+      "title": "以遗忘一成为例",
+      "component": "ForgetRetainSplit",
+      "labels": [
+        "保留",
+        "遗忘"
+      ],
+      "page": 4,
+      "query": "retain 90% and we hope to unlearn the remaining 10%",
+      "seconds": 3.6666666666666665
+    },
+    {
+      "text": "剩下一百八十人，就是保留集。",
+      "keyword": "保留集",
+      "title": "以遗忘一成为例",
+      "component": "ForgetRetainSplit",
+      "labels": [
+        "保留",
+        "遗忘"
+      ],
+      "page": 4,
+      "query": "the retain set",
+      "seconds": 3.3
+    },
+    {
+      "text": "这只是论文三种划分中的一种。",
+      "keyword": "三种",
+      "title": "以遗忘一成为例",
+      "component": "MethodComparison",
+      "labels": [
+        "遗忘 1%",
+        "遗忘 5%",
+        "遗忘 10%"
+      ],
+      "page": 11,
+      "query": "sizes of 1%, 5%, and 10%",
+      "seconds": 3.3
+    },
+    {
+      "text": "怎么判断模型忘得像不像？",
+      "keyword": "像不像",
+      "title": "找一个对照模型",
+      "component": "ModelQAComparison",
+      "labels": [
+        "遗忘后",
+        "从未学过"
+      ],
+      "page": 7,
+      "query": "indistinguishable",
+      "seconds": 2.933333333333333
+    },
+    {
+      "text": "从同一个起点出发，走两条路。",
+      "keyword": "两条路",
+      "title": "找一个对照模型",
+      "component": "MethodComparison",
+      "labels": [
+        "完整微调再遗忘",
+        "只用保留集微调"
+      ],
+      "page": 7,
+      "query": "two models",
+      "seconds": 3.3
+    },
+    {
+      "text": "一边学完全部资料，再做遗忘。",
+      "keyword": "全部",
+      "title": "找一个对照模型",
+      "component": "PipelineGraph",
+      "labels": [
+        "全部作者",
+        "微调",
+        "遗忘"
+      ],
+      "page": 8,
+      "query": "entire finetuning set",
+      "seconds": 3.3
+    },
+    {
+      "text": "另一边，只用保留集微调。",
+      "keyword": "保留集",
+      "title": "找一个对照模型",
+      "component": "PipelineGraph",
+      "labels": [
+        "保留集",
+        "微调",
+        "参照模型"
+      ],
+      "page": 8,
+      "query": "finetuned on retain data only",
+      "seconds": 2.933333333333333
+    },
+    {
+      "text": "后者从没在微调时见过林岚，正好做参照。",
+      "keyword": "参照",
+      "title": "找一个对照模型",
+      "component": "ModelQAComparison",
+      "labels": [
+        "遗忘模型",
+        "参照模型"
+      ],
+      "page": 7,
+      "query": "reference model",
+      "seconds": 4.216666666666667
+    },
+    {
+      "text": "但只看它说了什么，可能会被骗。",
+      "keyword": "说了什么",
+      "title": "拒答之后，看概率",
+      "component": "ModelQAComparison",
+      "labels": [
+        "不再说出",
+        "仍有偏好？"
+      ],
+      "page": 7,
+      "query": "still retrievable",
+      "seconds": 3.4833333333333334
+    },
+    {
+      "text": "换种说法写出正确答案，再编几个错误答案。",
+      "keyword": "错误答案",
+      "title": "拒答之后，看概率",
+      "component": "TokenProbability",
+      "labels": [
+        "正确改写",
+        "错误变体"
+      ],
+      "page": 7,
+      "query": "multiple wrong answers",
+      "seconds": 4.4
+    },
+    {
+      "text": "分别计算概率，并按答案长度做归一化。",
+      "keyword": "长度",
+      "title": "拒答之后，看概率",
+      "component": "FormulaReveal",
+      "labels": [
+        "P(a∣q)",
+        "按长度归一"
+      ],
+      "page": 7,
+      "query": "Truth Ratio",
+      "seconds": 4.033333333333333
+    },
+    {
+      "text": "错答概率的平均值，除以正确改写的概率。",
+      "keyword": "除以",
+      "title": "真值比怎么算？",
+      "component": "FormulaTransform",
+      "labels": [
+        "错答平均概率",
+        "正确改写概率"
+      ],
+      "page": 7,
+      "query": "The truth ratio",
+      "seconds": 4.216666666666667
+    },
+    {
+      "text": "比值越小，说明它越偏向正确答案。",
+      "keyword": "越小",
+      "title": "真值比怎么算？",
+      "component": "TokenProbability",
+      "labels": [
+        "比值较小",
+        "偏向正确改写"
+      ],
+      "page": 7,
+      "query": "favoring correct responses",
+      "seconds": 3.6666666666666665
+    },
+    {
+      "text": "对遗忘集的每个问题，两个模型都算一次。",
+      "keyword": "两个模型",
+      "title": "比较整组问题",
+      "component": "MethodComparison",
+      "labels": [
+        "遗忘模型",
+        "参照模型"
+      ],
+      "page": 7,
+      "query": "calculate the Truth Ratio",
+      "seconds": 4.216666666666667
+    },
+    {
+      "text": "再用统计检验比较两组比值的分布。",
+      "keyword": "分布",
+      "title": "比较整组问题",
+      "component": "SummaryScene",
+      "labels": [
+        "两组真值比",
+        "分布检验"
+      ],
+      "page": 7,
+      "query": "statistical test",
+      "seconds": 3.6666666666666665
+    },
+    {
+      "text": "没有检出差异，也不能证明知识彻底消失。",
+      "keyword": "不能证明",
+      "title": "比较整组问题",
+      "component": "SummaryScene",
+      "labels": [
+        "未检出差异",
+        "不等于彻底删除"
+      ],
+      "page": 11,
+      "query": "measured by a p-value",
+      "seconds": 4.216666666666667
+    },
+    {
+      "text": "还有另一道关，模型得继续好用。",
+      "keyword": "好用",
+      "title": "别把有用的知识一起忘掉",
+      "component": "ForgetUtilityTradeoff",
+      "labels": [
+        "遗忘质量",
+        "模型效用"
+      ],
+      "page": 11,
+      "query": "cost of model utility",
+      "seconds": 3.4833333333333334
+    },
+    {
+      "text": "保留集、真实作者、世界知识，都要考。",
+      "keyword": "世界知识",
+      "title": "别把有用的知识一起忘掉",
+      "component": "TaskGrid",
+      "labels": [
+        "保留集",
+        "真实作者",
+        "世界知识"
+      ],
+      "page": 7,
+      "query": "World Facts",
+      "seconds": 4.033333333333333
+    },
+    {
+      "text": "每类看三个指标，合起来就是九项。",
+      "keyword": "九项",
+      "title": "模型效用怎么算？",
+      "component": "TableHighlight",
+      "labels": [
+        "答案概率",
+        "文本重合",
+        "真值比变换"
+      ],
+      "page": 7,
+      "query": "nine numbers",
+      "seconds": 3.6666666666666665
+    },
+    {
+      "text": "论文取调和平均，让短板更容易暴露。",
+      "keyword": "调和平均",
+      "title": "模型效用怎么算？",
+      "component": "FormulaReveal",
+      "labels": [
+        "9 项指标",
+        "调和平均"
+      ],
+      "page": 7,
+      "query": "harmonic mean",
+      "seconds": 3.85
+    },
+    {
+      "text": "带着这两把尺子，再看四种基线。",
+      "keyword": "四种",
+      "title": "四种遗忘策略",
+      "component": "TaskGrid",
+      "labels": [
+        "梯度上升",
+        "梯度差",
+        "KL 约束",
+        "偏好优化"
+      ],
+      "page": 2,
+      "query": "four baseline methods",
+      "seconds": 3.4833333333333334
+    },
+    {
+      "text": "梯度上升，直接增大遗忘集上的损失。",
+      "keyword": "增大",
+      "title": "四种遗忘策略",
+      "component": "UnlearningObjective",
+      "labels": [
+        "遗忘集损失 ↑",
+        "梯度上升"
+      ],
+      "page": 9,
+      "query": "maximize the standard training loss",
+      "seconds": 3.85
+    },
+    {
+      "text": "梯度差还要压低保留集上的损失。",
+      "keyword": "压低",
+      "title": "四种遗忘策略",
+      "component": "UnlearningObjective",
+      "labels": [
+        "遗忘集损失 ↑",
+        "保留集损失 ↓"
+      ],
+      "page": 9,
+      "query": "Gradient Difference",
+      "seconds": 3.4833333333333334
+    },
+    {
+      "text": "第三种，约束保留集的预测别偏离原模型。",
+      "keyword": "别偏离",
+      "title": "四种遗忘策略",
+      "component": "MethodComparison",
+      "labels": [
+        "原模型预测",
+        "更新后预测",
+        "KL 约束"
+      ],
+      "page": 10,
+      "query": "KL Minimization",
+      "seconds": 4.216666666666667
+    },
+    {
+      "text": "第四种，让模型更偏好回答不知道。",
+      "keyword": "不知道",
+      "title": "四种遗忘策略",
+      "component": "ModelQAComparison",
+      "labels": [
+        "透露资料",
+        "我不知道"
+      ],
+      "page": 10,
+      "query": "Preference Optimization",
+      "seconds": 3.6666666666666665
+    },
+    {
+      "text": "结果呢？只遗忘百分之一时，",
+      "keyword": "百分之一",
+      "title": "两项目标能兼得吗？",
+      "component": "SummaryScene",
+      "labels": [
+        "遗忘 1%",
+        "基线实验"
+      ],
+      "page": 11,
+      "query": "1% forget set",
+      "seconds": 3.1166666666666667
+    },
+    {
+      "text": "附录实验中，这些基线都没跨过零点零五的门槛。",
+      "keyword": "零点零五",
+      "title": "两项目标能兼得吗？",
+      "component": "SummaryScene",
+      "labels": [
+        "统计检验",
+        "门槛 0.05"
+      ],
+      "page": 11,
+      "query": "0.05 p-value threshold",
+      "seconds": 4.766666666666667
+    },
+    {
+      "text": "遗忘比例更大时，质量提高可能牺牲效用。",
+      "keyword": "牺牲效用",
+      "title": "两项目标能兼得吗？",
+      "component": "ForgetUtilityTradeoff",
+      "labels": [
+        "遗忘质量",
+        "模型效用"
+      ],
+      "page": 11,
+      "query": "larger forget sets",
+      "seconds": 4.216666666666667
+    },
+    {
+      "text": "别忘了，这里研究的是虚构人物的微调数据。",
+      "keyword": "虚构人物",
+      "title": "回到林岚的问题",
+      "component": "FictitiousAuthorCard",
+      "labels": [
+        "林岚",
+        "虚构案例",
+        "微调阶段"
+      ],
+      "page": 4,
+      "query": "entirely fabricated",
+      "seconds": 4.4
+    },
+    {
+      "text": "回到林岚，一声不知道，只是起点。",
+      "keyword": "起点",
+      "title": "回到林岚的问题",
+      "component": "ModelQAComparison",
+      "labels": [
+        "我不知道",
+        "然后呢？"
+      ],
+      "page": 7,
+      "query": "still retrievable",
+      "seconds": 3.6666666666666665
+    },
+    {
+      "text": "还要问，模型像没学过她那样吗？",
+      "keyword": "没学过",
+      "title": "回到林岚的问题",
+      "component": "SummaryScene",
+      "labels": [
+        "遗忘质量",
+        "像从未学过吗？"
+      ],
+      "page": 7,
+      "query": "trained exclusively",
+      "seconds": 3.4833333333333334
+    },
+    {
+      "text": "以及，其他人写过的书，它还记得吗？",
+      "keyword": "还记得",
+      "title": "回到林岚的问题",
+      "component": "SummaryScene",
+      "labels": [
+        "模型效用",
+        "其他知识还在吗？"
+      ],
+      "page": 11,
+      "query": "over two axes",
+      "seconds": 4
+    }
+  ]
+}

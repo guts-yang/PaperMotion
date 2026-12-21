@@ -1,0 +1,6 @@
+TOFU:
+  Forget Quality: {test: two-sample KS, value: p-value, page: 8, caveat: 未拒绝原假设不等于遗忘证明}
+  Model Utility: {aggregate: harmonic_mean, count: 9, page: 7}
+  Truth Ratio: {numerator: 错答的长度归一化概率均值, denominator: 正确改写的长度归一化概率, page: 7}
+  Relearning Resistance: 本片未验证
+  Computational Efficiency: 本片未量化
