@@ -178,7 +178,7 @@
       "text": "为什么要先指定？看看早期的试验。",
       "keyword": "试验",
       "title": "生成数据也会撞车",
-      "component": "TaskGrid",
+      "component": "MethodComparison",
       "labels": [
         "自由生成",
         "指定属性"
@@ -307,7 +307,7 @@
         "遗忘 10%"
       ],
       "page": 11,
-      "query": "sizes of 1%, 5%, and 10%",
+      "query": "1%, 5%, and 10%",
       "seconds": 3.3
     },
     {
@@ -409,11 +409,11 @@
       "title": "拒答之后，看概率",
       "component": "FormulaReveal",
       "labels": [
-        "P(a∣q)",
+        "P(a∣q)^(1/|a|)",
         "按长度归一"
       ],
       "page": 7,
-      "query": "Truth Ratio",
+      "query": "probability of a paraphrased version",
       "seconds": 4.033333333333333
     },
     {
@@ -433,10 +433,10 @@
       "text": "比值越小，说明它越偏向正确答案。",
       "keyword": "越小",
       "title": "真值比怎么算？",
-      "component": "TokenProbability",
+      "component": "SummaryScene",
       "labels": [
-        "比值较小",
-        "偏向正确改写"
+        "真值比越小",
+        "越偏向正确改写"
       ],
       "page": 7,
       "query": "favoring correct responses",
@@ -461,11 +461,11 @@
       "title": "比较整组问题",
       "component": "SummaryScene",
       "labels": [
-        "两组真值比",
-        "分布检验"
+        "比较真值比分布",
+        "双样本 KS 检验"
       ],
-      "page": 7,
-      "query": "statistical test",
+      "page": 8,
+      "query": "Kolmogorov-Smirnov test",
       "seconds": 3.6666666666666665
     },
     {
