@@ -5,11 +5,11 @@ from concurrent.futures import ThreadPoolExecutor
 import json,hashlib,shutil,sys,subprocess as sp
 from v2.bilingual import approved,captions
 from v2.finish import qa,F
-from release import package,short_copy
+from release import deliver,short_copy
 from covers import selected_cover
 
 C=P('cache/bilingual/muse')
-O=P('outputs/muse/en01')
+O=C/'work'
 post=P('examples/bilingual/muse-publish.json')
 js=P('v2/muse.mjs')
 def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -52,7 +52,7 @@ def build(stage):
             list(pool.map(run,range(len(rows))))
             video=mux('MUSE-en',list(range(len(rows))))
             (O/'MUSE-en.srt').write_text(captions(rows),'utf-8-sig')
-            package(video,cover,post)
+            deliver(video,cover,post)
 if __name__=='__main__':
     if sys.argv[1:] not in (['preview'],['render']):raise SystemExit('preview or render')
     build(sys.argv[1])

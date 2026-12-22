@@ -3,14 +3,17 @@ import json,hashlib,sys,subprocess as sp,concurrent.futures as cf
 from fractions import Fraction
 from v2.finish import qa,F
 from public_check import check_public
-from release import package, preflight_release
+from release import deliver, preflight_release
 POST=P('examples/wmdp-publish.json')
-C=P('cache/wmdp01');O=P('outputs/wmdp/fast01')
+C=P('cache/wmdp01');O=C/'work'
+O.mkdir(parents=True,exist_ok=True)
 rows=json.loads((C/'timeline.json').read_text('utf8'))
 def dump(p,x):p.write_text(json.dumps(x,indent=2),'utf8')
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 js=P('v2/wmdp.mjs')
-check_public((O/'WMDP.srt').read_text('utf-8-sig'))
+subtitle=O/'WMDP.srt'
+if not subtitle.exists():subtitle=P('outputs/wmdp/fast01/WMDP.srt')
+check_public(subtitle.read_text('utf-8-sig'))
 ver=''.join(sha(p) for p in [C/'timeline.json',P('projects/wmdp/evidence.json'),*sorted(P('projects/wmdp').glob('*.png'))])
 def run(i):
  src=js.read_text('utf8')
@@ -37,4 +40,4 @@ if __name__=='__main__':
   mux('preview',[0]);mux('evidence',[5])
  else:
   mux('WMDP',list(range(8)))
-  package(O/'WMDP.mp4',publication,POST)
+  deliver(O/'WMDP.mp4',publication,POST)

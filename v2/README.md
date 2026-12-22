@@ -1,5 +1,19 @@
 # PaperMotion · V2
 
+## 成品目录
+
+V2 成片统一由 release.py 在本地按交付日期建立目录。同日重做追加 -02、-03，保留旧版本。先在临时目录生成，两个比例和文件均通过检查后再提交到成品目录。完整视频保留原文件名，字幕已烧录。示例目录仅含以下四项。
+
+```text
+outputs/MUSE-20261222/
+  MUSE-en.mp4
+  publish.txt
+  cover-4x3.png
+  cover-16x9.png
+```
+
+新封面优先用 4:3 母图，打包时自动生成两个比例，复核两张实际 PNG 的文字和主体。历史 16:9 母图转 4:3 时向上下延展边缘，避免左右裁掉主标题。两种比例均按整数像素输出。双语文案在同一文件中按中文、英文分组，各含标题、正文和标签。内部 SRT、分段、诊断图和报告存于 cache。单独 preview 供审片，render 成功后清理该项目 work 目录内的 preview、evidence 和 ranking 样片。已有目录用通用打包命令只读复用，保留旧文件。
+
 ## 英文双语制作
 
 新制作默认使用英文配音。示例见 [MUSE 对照稿](../examples/bilingual/muse.md) 和 [双语发布稿](../examples/bilingual/muse-publish.json)。按场景编写，每个英文意群独占一行，开头标 **Reporter** 或 **Narrator**，下一行写对应中文。动作和证据另存分镜，图解检查的引用用英文口播。先审稿，再单独记录 UTF-8 去 BOM、统一 LF 后的脚本摘要，以及 PDF 路径和原文件摘要。不可沿用中文审批。
@@ -13,11 +27,11 @@
 
 prepare 仅发送获批英语段落给 Edge 语音，使用美式英语双声线，默认 +12%。缓存见 cache/bilingual/论文名。词界驱动双行字幕，每条记录为段内起始帧、中文、英文。画面与独立 SRT 都是中文在上、英文在下。publish.txt 先中文后英文，每种语言各有标题、正文、标签。用 release.short_copy 检查两个版本，保留历史单语文案兼容。
 
-status 和 prepare 支持新论文。每篇需按论文制作镜头，调用 v2/captions.mjs 的 bilingualCaption。当前 preview 和 render 的双语实现对应 MUSE，依赖原片 cache/muse01/timeline.json、projects/muse 论文裁切及原片插画，按相应意群重排画面，保留中文图内标签。先查开场与表 3，后出全片到 outputs/muse/en01。再次运行会更新此目录的样片及视频，新版本先另设目录。无 --paper 的命令沿用原 TOFU 兼容流程。
+status 和 prepare 支持新论文。每篇需按论文制作镜头，调用 v2/captions.mjs 的 bilingualCaption。当前 preview 和 render 的双语实现对应 MUSE，依赖原片 cache/muse01/timeline.json、projects/muse 论文裁切及原片插画，按相应意群重排画面，保留中文图内标签。先查开场与表 3，再按交付日期输出四个文件。无 --paper 的命令沿用原 TOFU 兼容流程。
 
 ## TOFU 中文历史版本
 
-从仓库根目录运行。无标识成片在 outputs/tofu/clean/TOFU-v2.mp4，outputs/tofu/v2 为内部存档，另有开场 preview.mp4、42–57 秒 evidence.mp4、封面 cover.png、三行发布稿 publish.txt、字幕及质检记录。新制作使用 outputs/tofu/releases 下的独立目录。无自动发布步骤。
+从仓库根目录运行。无标识成片在 outputs/tofu/clean/TOFU-v2.mp4，outputs/tofu/v2 为内部存档，另有开场 preview.mp4、42–57 秒 evidence.mp4、封面 cover.png、三行发布稿 publish.txt、字幕及质检记录。新制作使用上述日期目录。无自动发布步骤。
 
 ## Windows 环境
 
@@ -37,7 +51,7 @@ npm.cmd ci --prefix v2
 .venv/Scripts/python studio.py package
 ```
 
-review 默认仅更新 JSON。--frames 在 snapshots 目录导出诊断帧。package 仅读取现有 MP4、横屏封面和 examples/tofu-publish.json，重复执行不覆盖不同封面或不同发布稿。--folder 指定已有交付目录。其他视频可用通用命令 `python release.py 目录/视频.mp4 封面.png 发布稿.json`，每个视频使用独立交付目录。
+review 默认仅在 cache/v2/review 下更新 JSON。--frames 在其 snapshots 目录导出诊断帧。package 仅读取现有 MP4、横屏封面和 examples/tofu-publish.json，重复执行不覆盖不同封面或不同发布稿。--folder 指定已有交付目录。其他视频可用通用命令 `python release.py 目录/视频.mp4 封面.png 发布稿.json`，每个视频使用独立交付目录。
 
 ## 新制作
 
@@ -55,7 +69,7 @@ prepare 校验审稿本和论文摘要、从 PDF 还原素材、按段合成并�
 
 新封面默认横向 **4:3**，建议 1600×1200 PNG。沿中心取 1600×900 即为 **16:9**，上下各去掉 150 像素。顶部与底部各 12.5% 仅延展背景。标题、论文名、面部、关键数字和图示尽量放在高度 17% 至 83%、宽度 5% 至 95% 内。原图不画辅助线。视频仍为 1920×1080。
 
-填写配置后先用 --prompt 生成制图提示词，再交给图像生成工具。新图在复核页同时查看原图和横屏效果。横屏有缺字、切脸或缺失关键图形时重新构图。通过后可用 --wide 单独导出居中截图，默认保留原图作为 cover.png。下例借用 MUSE 的设计说明，替换为当前论文和实际候选图。
+填写配置后先用 --prompt 生成制图提示词，再交给图像生成工具。新图在复核页同时查看原图和横屏效果。横屏有缺字、切脸或缺失关键图形时重新构图。可用 --wide 预检居中截图。正式打包会自动导出两张封面。下例借用 MUSE 的设计说明，替换为当前论文和实际候选图。
 
 ```powershell
 .venv/Scripts/python covers.py examples/muse-cover.json --prompt
@@ -69,7 +83,7 @@ prepare 校验审稿本和论文摘要、从 PDF 还原素材、按段合成并�
 2. 新建 examples/简称小写-cover.json，与同名 -publish.json 配套。参照 muse-cover.json 填写 paper（简称）、headline（图上实际文字）、focus（论文贡献）、visual（主体）、layout（构图）、source（相对配置的 PNG 路径）。初稿 sha256 留空。将原创横版 PNG 放入 inputs 下，使用独立文件名。片内插画另存，禁止让换封面改变镜头或使视频缓存失效。
 3. 执行 `python covers.py examples/muse-cover.json`。试选新图可追加 `--candidate inputs/候选.png`。打开 cache/cover-review/muse-cover.html，先隐藏说明，在 320 像素宽看图辨认论文与贡献，再显示说明核对。检查安全区、文字、证据和图形。若只换人、换色、换简称仍适用于上一篇，重做主视觉。雷达网格等示意不填虚构数据。相同构图会提醒，视觉判断由审片人完成。
 4. 选定后更新 source 和命令打印的 sha256，重跑检查。摘要仅绑定这张图，不代表脚本审批或视觉验收。已有绑定的 -publish.json 在打包时校验封面，换文件名或给 --cover 也须匹配内容。TOFU 的 studio.py、MUSE 与 WMDP 的独立构建脚本在全片渲染前读取各自配置。未配套的旧版通用发布稿仍可用 release.py。
-5. 仅换发布图不用重跑配音和渲染。复制已验收的 MP4、字幕和检查结果到新交付目录，保留原版。执行 `python release.py 新目录/MUSE.mp4 inputs/muse-six-way.png examples/muse-publish.json`。封面、发布稿不覆盖已有的不同文件。
+5. 仅换发布图不用重跑配音和渲染。直接执行 `python release.py outputs/muse/en01/MUSE-en.mp4 inputs/muse-six-way.png examples/bilingual/muse-publish.json`，自动建立日期目录。封面、发布稿不覆盖已有的不同文件。
 
 ### 紧凑配音
 

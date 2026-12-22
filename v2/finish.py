@@ -34,7 +34,7 @@ def qa(path,seconds,picks,frames=False):
     if frames:
         from public_check import check_media
         check_media(path)
-        directory=path.parent/'snapshots'/path.stem
+        directory=C/'review'/'snapshots'/path.stem
         directory.mkdir(parents=True,exist_ok=True)
     try:
         while True:
@@ -71,7 +71,8 @@ def review(folder, names, frames=False):
     for name in names:
         offset,seconds,_=CLIPS[name]
         results[name]=qa(folder/(name+'.mp4'),seconds,sample_frames(timeline,offset,seconds),frames)
-    report=folder/('checks.json' if 'TOFU-v2' in names else 'preview-checks.json')
+    (C/'review').mkdir(exist_ok=True,parents=True)
+    report=C/'review'/('checks.json' if 'TOFU-v2' in names else 'preview-checks.json')
     report.write_text(json.dumps(results,indent=2),'utf8')
     return results
 

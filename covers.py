@@ -11,7 +11,7 @@ from public_check import check_media, check_public
 
 def generation_prompt(info):
     return (
-        '制作横向 4:3 封面，建议 1600×1200。'
+        '制作可导出 4:3 和 16:9 两张独立封面的横向 4:3 母图，建议 1600×1200。'
         f'标题原文「{info["headline"]}」。核心贡献为{info["focus"]}。'
         f'主体为{info["visual"]}。构图参考「{info["layout"]}」。'
         '兼顾居中 16:9 截图。顶部和底部各 12.5% 只延展背景，'
@@ -39,6 +39,19 @@ def export_wide(src, dest):
     exporter = Path(__file__).parent / 'v2' / 'cover-wide.mjs'
     subprocess.run(['node', exporter, src, dest, *map(str, crop)], check=True)
     return dest
+
+
+def export_pair(src, folder):
+    """Write both ratio-labelled covers into an empty staging directory."""
+    inspect_cover(src)
+    script = Path(__file__).parent/'v2'/'cover-pair.mjs'
+    subprocess.run(['node', script, src, folder], check=True)
+    for a, b in ((4, 3), (16, 9)):
+        path = folder/f'cover-{a}x{b}.png'
+        inspect_cover(path)
+        with Image.open(path) as im:
+            if im.width*b != im.height*a:
+                raise ValueError(f'Wrong aspect ratio: {path}')
 
 
 def inspect_cover(path):

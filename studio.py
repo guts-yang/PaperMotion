@@ -2,15 +2,15 @@
 import argparse
 import hashlib
 import json
-from datetime import datetime
 from pathlib import Path
 import subprocess as sp
 import shutil
 import sys
 
 from v2.finish import CLIPS, assemble, review
-from release import package,short_copy
+from release import package,short_copy,clear_proofs,deliver
 from release import preflight_release
+from covers import selected_cover
 from public_check import check_public, check_media
 
 C=Path('cache/v2')
@@ -130,10 +130,12 @@ def main():
             return openunlearning_build(args.stage)
         parser.error('Connect the custom scene renderer for this paper first')
     if args.stage=='review':
-        names=list(CLIPS) if (args.folder/'TOFU-v2.mp4').exists() else PROOFS
+        names=[name for name in CLIPS if (args.folder/(name+'.mp4')).exists()]
+        if not names:parser.error('No TOFU clips found in --folder')
         return review(args.folder,names,args.frames)
     if args.stage=='package':
-        return package(args.folder/'TOFU-v2.mp4',args.cover or args.folder/'cover.png',POST)
+        source=args.folder/'cover.png'
+        return package(args.folder/'TOFU-v2.mp4',args.cover or (source if source.exists() else selected_cover(POST)),POST)
     record=preflight()
     if args.stage=='status':
         print('Input checks passed',record)
@@ -145,19 +147,20 @@ def main():
         cover=preflight_release(POST,candidate=args.cover)
     rows=prepare()
     if args.stage=='prepare':return
-    folder=Path('outputs/tofu/releases')/datetime.now().strftime('%Y%m%d-%H%M%S-%f')
+    folder=C/'work'
     build(rows,[0,3])
-    folder.mkdir(parents=True,exist_ok=False)
+    folder.mkdir(parents=True,exist_ok=True)
+    clear_proofs(folder)
     assemble(folder,PROOFS)
     reports=review(folder,PROOFS,args.frames)
     if args.stage=='render':
         build(rows,range(11))
-        # Keep the already validated preview files and mux only the full film.
+        (folder/'TOFU-v2.mp4').unlink(missing_ok=True)
         assemble(folder,['TOFU-v2'])
         shutil.copyfile(C/'TOFU.zh.srt',folder/'TOFU.zh.srt')
         reports.update(review(folder,['TOFU-v2'],args.frames))
         (folder/'checks.json').write_text(json.dumps(reports,indent=2),'utf8')
-        package(folder/'TOFU-v2.mp4',cover,POST)
-    print('Local delivery',folder)
+        return deliver(folder/'TOFU-v2.mp4',cover,POST)
+    print('Internal previews',folder)
 
 if __name__=='__main__':main()

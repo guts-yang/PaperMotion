@@ -6,14 +6,14 @@ import json, hashlib, subprocess as sp, sys, wave, re
 import pymupdf
 from v2.bilingual import approved, captions
 from v2.finish import qa, F
-from release import package, preflight_release
+from release import deliver, preflight_release
 from public_check import check_public
 from v2.diagram import check_diagram
 
 name='openunlearning'
 B=P('examples/bilingual')
 C=P('cache/bilingual')/name
-O=P('outputs/openunlearning/en01')
+O=C/'work'
 E=P('projects/openunlearning')
 post=B/'openunlearning-publish.json'
 js=P('v2/openunlearning.mjs')
@@ -113,7 +113,7 @@ def build(stage):
             list(workers.map(render,range(len(rows))))
             video=mux('OpenUnlearning-en',range(len(rows)))
             (O/'OpenUnlearning-en.srt').write_text(srt,'utf-8-sig')
-            package(video,cover,post)
+            deliver(video,cover,post)
 if __name__=='__main__':
     if sys.argv[1:] not in (['check'],['preview'],['render']): raise SystemExit('check, preview or render')
     build(sys.argv[1])

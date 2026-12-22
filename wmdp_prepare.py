@@ -4,7 +4,7 @@ import numpy as np
 from public_check import check_public
 from v2 import voice as v
 C=P('cache/wmdp01');C.mkdir(exist_ok=True)
-O=P('outputs/wmdp/fast01');O.mkdir(parents=True,exist_ok=True)
+O=C/'work';O.mkdir(parents=True,exist_ok=True)
 def dump(p,x):p.write_text(json.dumps(x,ensure_ascii=False,indent=1),'utf8')
 s=P('examples/WMDP-v2-review.md').read_text('utf-8-sig')
 h=lambda b:hashlib.sha256(b).hexdigest()
