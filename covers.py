@@ -4,16 +4,49 @@ from hashlib import file_digest
 from html import escape
 import argparse
 import json
+import subprocess
 from PIL import Image
 from public_check import check_media, check_public
+
+
+def generation_prompt(info):
+    return (
+        '制作横向 4:3 封面，建议 1600×1200。'
+        f'标题原文「{info["headline"]}」。核心贡献为{info["focus"]}。'
+        f'主体为{info["visual"]}。构图参考「{info["layout"]}」。'
+        '兼顾居中 16:9 截图。顶部和底部各 12.5% 只延展背景，'
+        '标题、论文名、面部、关键图示和数字全部放在画面高度 17% 至 83%、'
+        '宽度 5% 至 95% 之间。优先保证安全区，必要时调整构图。'
+        '勿绘制辅助线、边框、水印或角标。'
+    )
+
+
+def wide_box(width, height):
+    # Largest exact 16:9 rectangle with integer pixels. No stretching.
+    unit = min(width // 16, height // 9)
+    w, h = 16 * unit, 9 * unit
+    return (width - w) // 2, (height - h) // 2, w, h
+
+
+def export_wide(src, dest):
+    inspect_cover(src)
+    if dest.suffix.lower() != '.png':
+        raise ValueError('Choose a PNG output')
+    if dest.exists():
+        raise FileExistsError(dest)
+    with Image.open(src) as im:
+        crop = wide_box(*im.size)
+    exporter = Path(__file__).parent / 'v2' / 'cover-wide.mjs'
+    subprocess.run(['node', exporter, src, dest, *map(str, crop)], check=True)
+    return dest
 
 
 def inspect_cover(path):
     check_media(path)
     with Image.open(path) as im:
         im.load()
-        if im.format != 'PNG' or im.width < 1024 or abs(im.width/im.height-16/9) > .02:
-            raise ValueError(f'Expected a 16:9 PNG at least 1024 px wide: {path}')
+        if im.format != 'PNG' or im.width < 1024 or min(abs(im.width / im.height - ratio) for ratio in (4/3, 16/9)) > .02:
+            raise ValueError(f'Expected a 4:3 or 16:9 PNG at least 1024 px wide: {path}')
     with path.open('rb') as f:
         return file_digest(f, 'sha256').hexdigest()
 
@@ -69,13 +102,24 @@ def compare(brief, candidate=None, folder=Path('cache/cover-review')):
             if inspect_cover(src) != other.get('sha256'):
                 print('Changed reference, skipped:', src)
                 continue
-        cards.append(f'<figure><img width="320" src="{escape(src.resolve().as_uri())}">'
+        uri = escape(src.resolve().as_uri())
+        with Image.open(src) as im:
+            w, h = im.size
+        x, y, cw, ch = wide_box(w, h)
+        ratio = '4:3' if w/h < 1.55 else '16:9'
+        if current:
+            print(f'{ratio} {w}×{h} → 16:9 {cw}×{ch} at ({x}, {y})')
+        cards.append(f'<figure><small>原图 · {ratio}</small><img width="320" src="{uri}">'
+                     f'<small>16:9 居中截图</small>'
+                     f'<div style="position:relative;width:320px;height:180px;overflow:hidden">'
+                     f'<img src="{uri}" style="position:absolute;width:{320*w/cw}px;'
+                     f'left:{-320*x/cw}px;top:{-320*y/cw}px"></div>'
                      f'<figcaption>{escape(other["paper"])} · {escape(other["focus"])}'
                      f'<br>{escape(other["layout"])} · {escape(other["visual"])}</figcaption></figure>')
     folder.mkdir(parents=True, exist_ok=True)
     out = folder / (brief.stem + '.html')
     out.write_text('<!doctype html><meta charset="utf-8"><title>封面复核</title>'
-                   '<style>body{font:16px/1.6 sans-serif;margin:28px}figure{display:inline-block;'
+                   '<style>body{font:16px/1.6 sans-serif;margin:28px}img,small{display:block}small{margin:8px 0}figure{display:inline-block;'
                    'width:320px;vertical-align:top;margin:8px}figcaption{padding-top:16px}'
                    'figcaption{visibility:hidden}body:has(input:checked) figcaption{visibility:visible}</style>'
                    '<h2>第一张为候选封面</h2>先看图，能否说出论文名、研究对象和独特贡献？<label><input type="checkbox">显示设计说明</label>'
@@ -88,5 +132,15 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('brief', type=Path)
     parser.add_argument('--candidate', type=Path)
+    parser.add_argument('--prompt', action='store_true', help='Print the 4:3 generation brief before artwork exists')
+    parser.add_argument('--wide', type=Path, help='Export the center 16:9 screenshot to a new PNG')
     args = parser.parse_args()
-    compare(args.brief, args.candidate)
+    if args.prompt:
+        if args.wide or args.candidate:
+            parser.error('--prompt is for use before preview/export')
+        print(generation_prompt(read_brief(args.brief)))
+    else:
+        compare(args.brief, args.candidate)
+        if args.wide:
+            src = args.candidate or args.brief.parent / read_brief(args.brief)['source']
+            print(export_wide(src, args.wide))

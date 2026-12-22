@@ -1,4 +1,21 @@
-# PaperMotion · TOFU V2
+# PaperMotion · V2
+
+## 英文双语制作
+
+新制作默认使用英文配音。示例见 [MUSE 对照稿](../examples/bilingual/muse.md) 和 [双语发布稿](../examples/bilingual/muse-publish.json)。按场景编写，每个英文意群独占一行，开头标 **Reporter** 或 **Narrator**，下一行写对应中文。动作和证据另存分镜，图解检查的引用用英文口播。先审稿，再单独记录 UTF-8 去 BOM、统一 LF 后的脚本摘要，以及 PDF 路径和原文件摘要。不可沿用中文审批。
+
+```powershell
+.venv/Scripts/python studio.py status --paper muse
+.venv/Scripts/python studio.py prepare --paper muse
+.venv/Scripts/python studio.py preview --paper muse
+.venv/Scripts/python studio.py render --paper muse
+```
+
+prepare 仅发送获批英语段落给 Edge 语音，使用美式英语双声线，默认 +12%。缓存见 cache/bilingual/论文名。词界驱动双行字幕，每条记录为段内起始帧、中文、英文。画面与独立 SRT 都是中文在上、英文在下。publish.txt 先中文后英文，每种语言各有标题、正文、标签。用 release.short_copy 检查两个版本，保留历史单语文案兼容。
+
+status 和 prepare 支持新论文。每篇需按论文制作镜头，调用 v2/captions.mjs 的 bilingualCaption。当前 preview 和 render 的双语实现对应 MUSE，依赖原片 cache/muse01/timeline.json、projects/muse 论文裁切及原片插画，按相应意群重排画面，保留中文图内标签。先查开场与表 3，后出全片到 outputs/muse/en01。再次运行会更新此目录的样片及视频，新版本先另设目录。无 --paper 的命令沿用原 TOFU 兼容流程。
+
+## TOFU 中文历史版本
 
 从仓库根目录运行。无标识成片在 outputs/tofu/clean/TOFU-v2.mp4，outputs/tofu/v2 为内部存档，另有开场 preview.mp4、42–57 秒 evidence.mp4、封面 cover.png、三行发布稿 publish.txt、字幕及质检记录。新制作使用 outputs/tofu/releases 下的独立目录。无自动发布步骤。
 
@@ -35,6 +52,18 @@ prepare 校验审稿本和论文摘要、从 PDF 还原素材、按段合成并�
 画面使用 Canvas 与 Three.js。v2/film.mjs 内有 11 段定制镜头。图 4 展示分布，图 7 是 1% 实验，图 8 是 5% 梯度差。曲线追踪根据原图近似坐标叠加。替换论文需重新核对所有图表和时间点。审核记录按 UTF-8 去 BOM、统一 LF 后的脚本和原 PDF 字节分别做 SHA-256，仅代表这次已批准的内容。
 
 ## 封面选题与复核
+
+新封面默认横向 **4:3**，建议 1600×1200 PNG。沿中心取 1600×900 即为 **16:9**，上下各去掉 150 像素。顶部与底部各 12.5% 仅延展背景。标题、论文名、面部、关键数字和图示尽量放在高度 17% 至 83%、宽度 5% 至 95% 内。原图不画辅助线。视频仍为 1920×1080。
+
+填写配置后先用 --prompt 生成制图提示词，再交给图像生成工具。新图在复核页同时查看原图和横屏效果。横屏有缺字、切脸或缺失关键图形时重新构图。通过后可用 --wide 单独导出居中截图，默认保留原图作为 cover.png。下例借用 MUSE 的设计说明，替换为当前论文和实际候选图。
+
+```powershell
+.venv/Scripts/python covers.py examples/muse-cover.json --prompt
+.venv/Scripts/python covers.py examples/muse-cover.json --candidate inputs/candidate.png
+.venv/Scripts/python covers.py examples/muse-cover.json --candidate inputs/candidate.png --wide inputs/candidate-16x9.png
+```
+
+横屏导出使用 V2 的 Node Canvas，按原像素居中截取最大整数 16:9 矩形，不缩放、不覆盖已有文件。复核和打包接受宽度至少 1024 像素的 4:3 或历史 16:9 PNG。已绑定的旧封面继续使用，换图时按下面的摘要流程重新选定。
 
 1. 研究员从论文标题和核心实验写出一句独有贡献。编剧把简称和辨识度最高的关键词放进封面标题。发布文案可以另拟。导演先对比近几期，构思两种不同构图，再选一种制图。基准可以画测试维度，方法可以画关键操作，案例可以画研究对象，避免把它们固定为模板。
 2. 新建 examples/简称小写-cover.json，与同名 -publish.json 配套。参照 muse-cover.json 填写 paper（简称）、headline（图上实际文字）、focus（论文贡献）、visual（主体）、layout（构图）、source（相对配置的 PNG 路径）。初稿 sha256 留空。将原创横版 PNG 放入 inputs 下，使用独立文件名。片内插画另存，禁止让换封面改变镜头或使视频缓存失效。

@@ -1,0 +1,20 @@
+{
+  "zh": {
+    "title": "遗忘榜第一，怎么变成了第八？",
+    "body": "同样八种机器遗忘方法，算上隐私就换了冠军，OpenUnlearning 还给打分的指标出了一套考题。",
+    "tags": [
+      "机器遗忘",
+      "大模型",
+      "论文解读"
+    ]
+  },
+  "en": {
+    "title": "How Did the Same Unlearning Method Go From First to Last?",
+    "body": "OpenUnlearning puts the metrics themselves to the test and shows how counting privacy can change the winner on TOFU.",
+    "tags": [
+      "MachineUnlearning",
+      "LLMs",
+      "OpenUnlearning"
+    ]
+  }
+}

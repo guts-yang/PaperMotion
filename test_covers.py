@@ -48,6 +48,32 @@ class CoverTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Same cover'):
             compare(self.brief, folder=self.folder)
 
+    def test_four_three_and_wide(self):
+        from covers import wide_box, generation_prompt, export_wide
+        from shutil import which
+        self.assertIn('4:3', generation_prompt(self.info))
+        self.assertIn('16:9', generation_prompt(self.info))
+        self.assertEqual(wide_box(1600,1200), (0,150,1600,900))
+        self.assertEqual(wide_box(1280,720), (0,0,1280,720))
+        self.assertEqual(wide_box(1365,1024), (2,129,1360,765))
+        im=Image.new('RGB',(1024,768),'red')
+        im.paste('blue',(0,96,1024,672))
+        im.save(self.png)
+        self.info['sha256']=inspect_cover(self.png)
+        self.brief.write_text(json.dumps(self.info))
+        self.assertEqual(preflight_release(self.copy), self.png)
+        page=compare(self.brief,folder=self.folder).read_text('utf8')
+        self.assertIn('4:3',page)
+        self.assertIn('top:-30.0px',page)
+        if which('node') and Path('v2/node_modules/@napi-rs/canvas').exists():
+            out=export_wide(self.png,self.folder/'wide.png')
+            with Image.open(out) as wide:
+                self.assertEqual(wide.size,(1024,576))
+                self.assertEqual(wide.convert('RGB').getcolors(),[(1024*576,(0,0,255))])
+            self.assertEqual(inspect_cover(self.png),self.info['sha256'])
+            with self.assertRaises(FileExistsError):
+                export_wide(self.png,out)
+
     def test_no_paper_and_wrong_size(self):
         self.brief.write_text(json.dumps(dict(self.info, headline='Did it forget?')))
         with self.assertRaisesRegex(ValueError, 'paper name'):

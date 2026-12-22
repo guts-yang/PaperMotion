@@ -1,0 +1,20 @@
+{
+  "en": {
+    "title": "MUSE: Can AI Forget One Story and Remember the Rest?",
+    "body": "A news story and three zeros reveal why MUSE tests machine unlearning in six different ways.",
+    "tags": [
+      "MachineUnlearning",
+      "LLMs",
+      "MUSE"
+    ]
+  },
+  "zh": {
+    "title": "MUSE：AI 能只忘掉一条新闻吗？",
+    "body": "从一条新闻和三个零分出发，看懂 MUSE 为什么要从六个维度评测机器遗忘。",
+    "tags": [
+      "机器遗忘",
+      "大模型",
+      "MUSE"
+    ]
+  }
+}

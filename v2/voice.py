@@ -14,7 +14,12 @@ async def voice(i,text):
     who='zh-CN-'+('Xiaoxiao' if i==1 else 'Yunxi')+'Neural'
     line=text.replace('TOFU','托福').replace('——','，')
     rate=f'{rates[i]:+}%'
-    base=C/hashlib.sha1((line+who+rate).encode()).hexdigest()[:12]
+    return await synthesize(line,who,rate,C)
+
+
+async def synthesize(line,who,rate,cache):
+    cache.mkdir(parents=True,exist_ok=True)
+    base=cache/hashlib.sha1((line+who+rate).encode()).hexdigest()[:12]
     mp=base.with_suffix('.mp3')
     meta=base.with_suffix('.json')
     if not meta.exists() or not mp.exists() or not mp.stat().st_size:
@@ -37,7 +42,7 @@ async def voice(i,text):
     words=json.loads(meta.read_text('utf8'))
     raw=sp.check_output([F,'-loglevel','error','-i',mp,'-ar','24000','-ac','1','-f','s16le','-'])
     pcm=np.frombuffer(raw,'<i2').astype(float)/32768
-    print(i,round(len(pcm)/24000,2),words[:2],words[-1:],flush=True)
+    print(who,round(len(pcm)/24000,2),words[:2],words[-1:],flush=True)
     return pcm,words
 
 async def main():

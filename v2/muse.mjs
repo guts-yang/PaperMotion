@@ -2,7 +2,11 @@ import {createCanvas,loadImage} from '@napi-rs/canvas'
 import {readFileSync,writeFileSync,renameSync} from 'node:fs'
 import {spawn} from 'node:child_process'
 import {once} from 'node:events'
-const root='cache/muse01/',a='projects/muse/',rows=JSON.parse(readFileSync(root+'timeline.json')),W=1920,H=1080,cv=createCanvas(W,H),c=cv.getContext('2d')
+import {bilingualCaption,sceneFrame} from './captions.mjs'
+const english=process.argv[5]==='en'
+const root=english?'cache/bilingual/muse/':'cache/muse01/'
+const visual=JSON.parse(readFileSync('cache/muse01/timeline.json'))
+let a='projects/muse/',rows=JSON.parse(readFileSync(root+'timeline.json')),W=1920,H=1080,cv=createCanvas(W,H),c=cv.getContext('2d')
 const N='#102441',G='#ffca42',B='#245689',M='#516783',P='#fff9eb',S='#e9f0f6',R='#bd442a',white='#fff'
 let i,k,t,r
 const A={}
@@ -122,17 +126,24 @@ if(i===7){
  dot(x+20+338*E(j?685:396,j?190:142),575,11,N);txt('保留集表现总体下降',115,767+bob,53,N,'left',675)
  }
 }
-box(113,918,1694,104,N,21);txt(r.subs.findLast(x=>x[0]<=k)[1],960,968,50,white,'center',1630)
-box(0,1070,W,10,'#eadfc7');box(0,1070,W*(r.start+k+1)/7830,10,G)
+if(english)bilingualCaption(c,rows[i].subs,outputFrame,N);else {box(113,918,1694,104,N,21);txt(r.subs.findLast(x=>x[0]<=k)[1],960,968,50,white,'center',1630)}
+box(0,1070,W,10,'#eadfc7');box(0,1070,W*(rows[i].start+outputFrame+1)/rows.reduce((s,row)=>s+row.n,0),10,G)
 }
 const [mode,id,F]=process.argv.slice(2)
-i=+id;r=rows[i]
+i=+id;r=visual[i]
+let outputFrame
+function draw(f){
+ outputFrame=f
+ k=english?sceneFrame(r,rows[i],f):f
+ t=k/60
+ frame()
+}
 if(mode==='render'){
  let p=spawn(F,['-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgba','-s','1920x1080','-r','60','-i','pipe:0','-vcodec','libx264','-threads','5','-preset','veryfast','-crf','16','-pix_fmt','yuv420p',root+i+'.part.mp4'],{stdio:['pipe','ignore','inherit']})
  let done=once(p,'close')
- for(k=0;k<r.n;k++){t=k/60;frame();if(!p.stdin.write(Buffer.from(cv.data())))await once(p.stdin,'drain')}
+ for(let f=0;f<rows[i].n;f++){draw(f);if(!p.stdin.write(Buffer.from(cv.data())))await once(p.stdin,'drain')}
  p.stdin.end();if((await done)[0])throw Error('encode')
  renameSync(root+i+'.part.mp4',root+i+'.mp4')
 }else{
- for(k of [0,Math.floor(r.n*.4),Math.floor(r.n*.8),r.n-1]){t=k/60;frame();let small=createCanvas(768,432);small.getContext('2d').drawImage(cv,0,0,768,432);writeFileSync(root+i+'-'+k+'.png',small.toBuffer('image/png'))}
+ for(let f of [0,Math.floor(rows[i].n*.4),Math.floor(rows[i].n*.8),rows[i].n-1]){draw(f);let small=createCanvas(768,432);small.getContext('2d').drawImage(cv,0,0,768,432);writeFileSync(root+i+'-'+f+'.png',small.toBuffer('image/png'))}
 }

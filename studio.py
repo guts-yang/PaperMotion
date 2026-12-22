@@ -84,6 +84,7 @@ def build(rows,ids):
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('stage',choices=['diagram','status','prepare','preview','render','review','package'])
+    parser.add_argument('--paper',help='Use the English + zh/en pipeline for a paper ID')
     parser.add_argument('--folder',type=Path,default=OUT,help='Existing release for review or package')
     parser.add_argument('--cover',type=Path)
     parser.add_argument('--frames',action='store_true')
@@ -102,6 +103,32 @@ def main():
         return
     if args.plan or args.script:
         parser.error('--plan and --script only apply to diagram')
+    if args.paper:
+        import re
+        if not re.fullmatch('[a-z0-9_-]+',args.paper):
+            parser.error('Invalid paper ID')
+        if args.stage not in ('prepare','status','preview','render'):
+            parser.error('Use status, prepare, preview or render with --paper')
+        from v2.bilingual import approved,run
+        scenes=approved(args.paper)
+        post=Path('examples/bilingual')/(args.paper+'-publish.json')
+        meta=json.loads(post.read_text('utf-8-sig'))
+        if not {'en','zh'} <= meta.keys():
+            parser.error('Both en and zh publication copy required')
+        print(short_copy(meta))
+        print(len(scenes),'scenes, English audio, Chinese above English')
+        if args.stage=='status':
+            return
+        if args.stage=='prepare':
+            run(args.paper)
+            return
+        if args.paper=='muse':
+            from muse_en import build as bilingual_build
+            return bilingual_build(args.stage)
+        if args.paper=='openunlearning':
+            from openunlearning_en import build as openunlearning_build
+            return openunlearning_build(args.stage)
+        parser.error('Connect the custom scene renderer for this paper first')
     if args.stage=='review':
         names=list(CLIPS) if (args.folder/'TOFU-v2.mp4').exists() else PROOFS
         return review(args.folder,names,args.frames)

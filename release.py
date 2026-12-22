@@ -8,12 +8,20 @@ from covers import brief_for, inspect_cover, selected_cover
 from public_check import check_public, check_media
 
 def short_copy(meta):
+    if 'zh' in meta or 'en' in meta:
+        if not all(isinstance(meta.get(k),dict) for k in ('zh','en')):
+            raise ValueError('Both zh and en copy are required')
+        return '【中文】\n'+copy_block(meta['zh'])+'\n【English】\n'+copy_block(meta['en'],True)
+    return copy_block(meta)
+
+
+def copy_block(meta, english=False):
     title, body, tags = (meta[k] for k in ('title','body','tags'))
-    for value, maximum in ((title,24),(body,60)):
+    for value, maximum in ((title,90 if english else 24),(body,280 if english else 60)):
         if not isinstance(value,str) or not value.strip() or len(value)>maximum or len(value.splitlines())!=1:
             raise ValueError(f'Expected one line of 1 to {maximum} characters')
     if not isinstance(tags,list) or not 1<=len(tags)<=5 or any(
-        not isinstance(t,str) or not 1<=len(t)<=12 or '#' in t or any(c.isspace() for c in t) for t in tags
+        not isinstance(t,str) or not 1<=len(t)<=(40 if english else 12) or '#' in t or any(c.isspace() for c in t) for t in tags
     ) or len(set(tags))!=len(tags):
         raise ValueError('Use 1–5 distinct short tags without spaces or #')
     check_public(title,body,*tags,''.join(tags))
