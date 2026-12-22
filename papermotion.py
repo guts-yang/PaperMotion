@@ -1,4 +1,5 @@
 """PaperMotion local production pipeline."""
+from public_check import check_public, check_media
 import argparse, json, hashlib, subprocess as sp, wave, math, re, urllib.request
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor
@@ -51,6 +52,7 @@ def prepare(name,mode,stage):
     out=root/mode
     evidence=[]
     for i,s in enumerate(scenes,1):
+        check_public(s['text'],s['title'],*s['labels'],s.get('source',name))
         p=doc[s['page']-1]
         hits=p.search_for(s['query'])
         if not hits or not s['keyword'] or s['keyword'] not in s['text']: raise ValueError(s)
@@ -133,6 +135,7 @@ def render(name,mode,tl):
 def review(name,mode,frames=False):
     tl=load(Path('projects')/name/mode/'timeline.json')
     out=Path('outputs')/name/mode
+    if frames:check_media(out/'final.mp4')
     v=cv2.VideoCapture(str(out/'final.mp4'))
     stats=[v.get(i) for i in (3,4,5,7)]
     picks=set()

@@ -32,6 +32,8 @@ def qa(path,seconds,picks,frames=False):
     black,holds=[],[]
     before=None
     if frames:
+        from public_check import check_media
+        check_media(path)
         directory=path.parent/'snapshots'/path.stem
         directory.mkdir(parents=True,exist_ok=True)
     try:

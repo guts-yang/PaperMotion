@@ -34,7 +34,6 @@ const sources=['情境演示  /  微调阶段','TOFU   ·   Maini et al.   /   2
 function chrome(){
  let s=titles[i],n=45;font(n);let w=c.measureText(s).width+146
  group(960,95-15*(1-E(0,.35)),1,0,()=>{box(-w/2,-46,w,92,N,46);txt(String(i+1).padStart(2,'0'),-w/2+61,0,36,G);txt(s,36,-2,n,WHT)})
- txt('PaperMotion',1820,94,37,N,true,'right');box(1720,121,100,6,G)
  txt(i==3&&t>9.6?'TOFU   ·   p. 1    /    数据规模':i==8&&t<5.9?'TOFU   ·   p. 4    /    1% 划分示意':sources[i],98,858,24,M,false,'left')
 }
 function subtitle(){
@@ -157,7 +156,6 @@ function second(){
  if(b>0)fade(b,()=>{
   page(1,1360+400*(1-b),500,482+.9*t)
   group(515,494,.93+E(8,4)*.12,0,()=>{
-    roman('P A P E R M O T I O N    /    0 1',0,-220,24,B)
     txt('TOFU',0,-65,173,N,true,'center',ser)
     box(-284,27,568*E(8.48,.95),12,G)
     txt('大模型真的能忘记一个人吗？',0,130,54)

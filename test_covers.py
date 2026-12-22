@@ -1,0 +1,57 @@
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from PIL import Image
+from covers import compare, selected_cover, inspect_cover
+from release import package, preflight_release
+
+
+class CoverTests(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.folder = Path(tmp.name)
+        self.png = self.folder / 'a.png'
+        self.other = self.folder / 'b.png'
+        for path, color in [(self.png, 'red'), (self.other, 'black')]:
+            Image.new('RGB', (1280, 720), color).save(path)
+        self.copy = self.folder / 'abc-publish.json'
+        self.copy.write_text(json.dumps(dict(title='ABC', body='ABC study', tags=['ABC'])))
+        self.brief = self.folder / 'abc-cover.json'
+        self.info = dict(paper='ABC', headline='ABC study', focus='study', visual='book',
+                         layout='center', source='a.png', sha256=inspect_cover(self.png))
+        self.brief.write_text(json.dumps(self.info))
+
+    def test_selection_and_package(self):
+        self.assertEqual(selected_cover(self.copy), self.png)
+        (self.folder / 'video.mp4').touch()
+        with self.assertRaisesRegex(ValueError, 'cover changed'):
+            package(self.folder / 'video.mp4', self.other, self.copy)
+        self.assertFalse((self.folder / 'cover.png').exists())
+        self.png.unlink()
+        with self.assertRaises(FileNotFoundError):
+            selected_cover(self.copy)
+
+    def test_preflight_protects_delivery(self):
+        self.assertEqual(preflight_release(self.copy, self.folder), self.png)
+        (self.folder / 'publish.txt').write_text('previous')
+        with self.assertRaises(FileExistsError):
+            preflight_release(self.copy, self.folder)
+        self.assertEqual((self.folder / 'publish.txt').read_text(), 'previous')
+
+    def test_compare(self):
+        page = compare(self.brief, folder=self.folder)
+        self.assertIn('width="320"', page.read_text('utf8'))
+        (self.folder / 'xyz-cover.json').write_text(json.dumps(
+            dict(self.info, paper='XYZ', headline='XYZ results')))
+        with self.assertRaisesRegex(ValueError, 'Same cover'):
+            compare(self.brief, folder=self.folder)
+
+    def test_no_paper_and_wrong_size(self):
+        self.brief.write_text(json.dumps(dict(self.info, headline='Did it forget?')))
+        with self.assertRaisesRegex(ValueError, 'paper name'):
+            selected_cover(self.copy)
+        Image.new('RGB', (1024, 1024)).save(self.other)
+        with self.assertRaisesRegex(ValueError, '16:9'):
+            inspect_cover(self.other)

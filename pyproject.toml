@@ -15,4 +15,4 @@ studio = ["edge-tts==7.4.2"]
 papermotion = "papermotion:main"
 
 [tool.setuptools]
-py-modules = ["papermotion","layout","motion"]
+py-modules = ["papermotion","layout","motion","public_check"]

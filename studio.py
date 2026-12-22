@@ -10,11 +10,13 @@ import sys
 
 from v2.finish import CLIPS, assemble, review
 from release import package,short_copy
+from release import preflight_release
+from public_check import check_public, check_media
 
 C=Path('cache/v2')
 SCRIPT=Path('examples/TOFU-v2-review.md')
 PAPER=Path('inputs/TOFU.pdf')
-OUT=Path('outputs/tofu/v2')
+OUT=Path('outputs/tofu/clean')
 POST=Path('examples/tofu-publish.json')
 PROOFS=('preview','evidence')
 
@@ -30,6 +32,8 @@ def preflight():
         raise ValueError('PDF version changed. Recheck evidence and figure coordinates.')
     if not Path('v2/carmen.png').is_file():
         raise FileNotFoundError('Restore the local illustration v2/carmen.png')
+    check_public(*(line for line in text.splitlines() if line.startswith(('**旁白**','**模型**'))))
+    check_public(Path('v2/film.mjs').read_text('utf8'))
     short_copy(json.loads(POST.read_text('utf-8-sig')))
     return record
 
@@ -37,6 +41,7 @@ def validate(rows):
     cursor=0
     if len(rows)!=11:raise ValueError('Expected 11 scenes')
     for row in rows:
+        check_public(row['text'],*(s for _,s in row['subs']))
         length=row['dur']
         if row['start']!=cursor or length<=0:raise ValueError('Non-contiguous timeline')
         for marks in ([t for _,t in row['words']],[t for t,_ in row['subs']]):
@@ -78,11 +83,25 @@ def build(rows,ids):
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('stage',choices=['status','prepare','preview','render','review','package'])
+    parser.add_argument('stage',choices=['diagram','status','prepare','preview','render','review','package'])
     parser.add_argument('--folder',type=Path,default=OUT,help='Existing release for review or package')
     parser.add_argument('--cover',type=Path)
     parser.add_argument('--frames',action='store_true')
+    parser.add_argument('--plan',type=Path,help='Figure inventory and walkthrough JSON')
+    parser.add_argument('--script',type=Path,help='V2 review script for diagram check')
     args=parser.parse_args()
+    if args.stage=='diagram':
+        from v2.diagram import check_diagram
+        if not args.plan or not args.script:
+            parser.error('diagram requires --plan and --script')
+        try:
+            plan=json.loads(args.plan.read_text('utf-8-sig'))
+            print(check_diagram(plan,args.script.read_text('utf-8-sig')))
+        except (OSError,ValueError,TypeError,AttributeError) as exc:
+            parser.error(str(exc))
+        return
+    if args.plan or args.script:
+        parser.error('--plan and --script only apply to diagram')
     if args.stage=='review':
         names=list(CLIPS) if (args.folder/'TOFU-v2.mp4').exists() else PROOFS
         return review(args.folder,names,args.frames)
@@ -95,9 +114,8 @@ def main():
             validate(json.loads((C/'timeline.json').read_text('utf8')))
             print('Cached timeline passed')
         return
-    cover=args.cover or OUT/'cover.png'
-    if args.stage=='render' and not cover.exists():
-        parser.error('Supply an original 16:9 PNG with --cover')
+    if args.stage=='render':
+        cover=preflight_release(POST,candidate=args.cover)
     rows=prepare()
     if args.stage=='prepare':return
     folder=Path('outputs/tofu/releases')/datetime.now().strftime('%Y%m%d-%H%M%S-%f')

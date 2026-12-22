@@ -26,7 +26,7 @@ class WorkflowTests(unittest.TestCase):
         cursor=0
         rows=[]
         for duration in [15,13,14,15,19,16,20,16,20,19,13]:
-            rows.append(dict(start=cursor,dur=duration,subs=[[.1,'ok']],words=[['ok',.1]]))
+            rows.append(dict(text='ok',start=cursor,dur=duration,subs=[[.1,'ok']],words=[['ok',.1]]))
             cursor+=duration
         studio.validate(rows)
         shots=sample_frames(rows,42,15)
@@ -34,6 +34,20 @@ class WorkflowTests(unittest.TestCase):
         self.assertTrue(all(0<=x<900 for x in shots))
         rows[2]['words']=[['one',2],['two',1]]
         with self.assertRaises(ValueError):studio.validate(rows)
+
+    def test_no_internal_marks(self):
+        from public_check import check_public
+        for term in ['PaperMotion','P A P E R M O T I O N','ＰａｐｅｒＭｏｔｉｏｎ','github.com/guts-yang','file:///d:/folder']:
+            with self.assertRaises(ValueError):
+                check_public(term)
+        meta=json.loads(studio.POST.read_text('utf-8-sig'))
+        for k,v in [('title','PaperMotion'),('body','github.com/org/repo'),('tags',['Paper','Motion'])]:
+            with self.assertRaises(ValueError):
+                release.short_copy({**meta,k:v})
+        check_public('TOFU · Maini et al. / Figure 7')
+        for source in ('layout.py','v2/film.mjs'):
+            content=Path(source).read_text('utf8')
+            check_public(*(line for line in content.splitlines() if 'ImageFont.truetype(' not in line))
 
     def test_copy(self):
         meta=json.loads(studio.POST.read_text('utf-8-sig'))

@@ -1,0 +1,9 @@
+{
+  "paper": "MUSE",
+  "headline": "MUSE 机器遗忘六维评测",
+  "focus": "机器遗忘的六项测试",
+  "visual": "六轴雷达、芯片与新闻纸",
+  "layout": "顶部横题，中央立体装置",
+  "source": "../inputs/muse-six-way.png",
+  "sha256": "d16c1aaf25a9d7b22c968a065dfbcfa65d70178171c6cae7cce3cc450eb3a0e6"
+}

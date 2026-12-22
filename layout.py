@@ -81,8 +81,6 @@ def ChapterTitle(d,s):
     w=round(font(size).getlength(title)/2)+76
     d.rounded_rectangle((960-w,56,960+w,152),48,navy)
     label(d,960,101,title,size,'white')
-    label(d,1822,101,'PaperMotion',38,navy,'rm')
-    d.rectangle((1730,133,1821,140),gold)
 
 def KeywordSubtitle(d,s,active):
     a,b,c=s['text'].partition(s['keyword'])

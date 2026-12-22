@@ -4,6 +4,8 @@
 
 ## 当前工作流
 
+新论文优先[沿原文架构图或机制图讲解](v2/README.md#原图讲解优先)。先讲清各模块和连接，回到全图，再补图外创新。无适用图沿用案例结构。
+
 先读 [V2 使用说明](v2/README.md) 与 [Agent 交接规则](AGENTS.md)。从 [TOFU 审稿本](examples/TOFU-v2-review.md) 和 [发布稿示例](examples/tofu-publish.json) 开始。先审脚本，再做开场和论文特写，质检后合成。已有原片只需 review 或 package。
 
 - 角色维护用 python bootstrap_agents.py，核对用 python bootstrap_agents.py --check。
@@ -41,3 +43,5 @@ python -m unittest -v
 每镜配置 title、text、keyword、page、query、component、labels、seconds。query 应是该页连续的单行短语，occurrence 从零计。修改单镜重跑，未改变的片段由哈希复用。SAPI 输出 16 kHz PCM 和词事件，按变速系数换算，最终使用 24 kHz AAC。keyword 在一个语音词内部时采用该词起始点。
 
 详见 [制作规范](AGENTS.md)、[风格观察](STYLE.md)、[审稿记录](domains/llm-unlearning/TOFU.md)、[验收记录](REPORT.md)。
+
+新论文先提炼封面要表达的独特贡献，按 [封面选题与复核](v2/README.md#封面选题与复核) 查看往期缩略图。运行 `python covers.py examples/muse-cover.json` 可检查 MUSE 示例。

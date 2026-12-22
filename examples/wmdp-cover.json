@@ -1,0 +1,9 @@
+{
+  "paper": "WMDP",
+  "headline": "AI忘过头了？读懂 WMDP",
+  "focus": "遗忘对不同学科成绩的影响",
+  "visual": "机器人核对分科成绩单",
+  "layout": "左侧提问，右侧人物",
+  "source": "../inputs/wmdp-report.png",
+  "sha256": "4d6f0e75d5105fec8eec9d289c3bb15b5fe5e0b91533b81a6df73e3e6767a7ce"
+}
