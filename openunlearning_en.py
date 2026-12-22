@@ -58,6 +58,7 @@ def evidence(plan):
                     (38,['GradDiff','0.87','SimNPO','0.49'])]:
         for q in words:
             hits=d[n-1].search_for(q)
+            if n==38 and q=='GradDiff': hits=[h for h in hits if 170<h.y0<182]
             if q in ('0.93','0.48','ROUGE'): hits=[h for h in hits if 233<h.y0<243 and (q!='0.48' or h.x0>430)]
             if not hits: raise ValueError((n,q))
             entries.append(dict(page=n,query=q,occurrence=d[n-1].search_for(q).index(hits[0])+1,rect=list(hits[0])))
