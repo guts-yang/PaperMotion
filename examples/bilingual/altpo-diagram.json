@@ -1,0 +1,91 @@
+{
+ "mode": "diagram",
+ "figures": [
+  {
+   "figure": "图2",
+   "source": "COLING p.3735",
+   "parts": {
+    "A": "遗忘请求",
+    "B": "提示",
+    "C": "生成",
+    "D": "重复采样",
+    "E": "配对",
+    "F": "偏好更新"
+   }
+  }
+ ],
+ "overview": "Figure two shows",
+ "walk": [
+  {
+   "covers": [
+    "A"
+   ],
+   "input": "问题和原答案",
+   "operation": "登记",
+   "output": "问答对",
+   "action": "点亮顶部",
+   "quote": "Start at the top"
+  },
+  {
+   "covers": [
+    "B"
+   ],
+   "input": "问答对",
+   "operation": "改写事实",
+   "output": "提示语",
+   "action": "转左",
+   "quote": "extra step on the left"
+  },
+  {
+   "covers": [
+    "C"
+   ],
+   "input": "提示语",
+   "operation": "采样",
+   "output": "多条候选",
+   "action": "转右",
+   "quote": "model generates alternatives"
+  },
+  {
+   "covers": [
+    "D"
+   ],
+   "input": "原问题",
+   "operation": "采样五次",
+   "output": "可重复候选",
+   "action": "列表示例",
+   "quote": "five samples per question"
+  },
+  {
+   "covers": [
+    "E"
+   ],
+   "input": "候选和原答案",
+   "operation": "逐一组合",
+   "output": "偏好对",
+   "action": "向下汇合",
+   "quote": "pair each alternative"
+  },
+  {
+   "covers": [
+    "F"
+   ],
+   "input": "多组偏好对",
+   "operation": "相对提高候选偏好",
+   "output": "更新模型",
+   "action": "点亮正负反馈",
+   "quote": "learns to favor"
+  }
+ ],
+ "recap": "Back to the full picture",
+ "extras": [
+  {
+   "source": "式3",
+   "quote": "also practices correct answers"
+  },
+  {
+   "source": "p.3736",
+   "quote": "another model judges"
+  }
+ ]
+}

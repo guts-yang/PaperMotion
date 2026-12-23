@@ -10,10 +10,10 @@ O.mkdir(parents=True,exist_ok=True)
 rows=json.loads((C/'timeline.json').read_text('utf8'))
 def dump(p,x):p.write_text(json.dumps(x,indent=2),'utf8')
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
-scene_art=P('outputs/muse/review-01/cover.png')
+scene_art=P('inputs/muse-scene.png')
 js=P('v2/muse.mjs')
 subtitle=O/'MUSE.srt'
-if not subtitle.exists():subtitle=P('outputs/muse/fast01/MUSE.srt')
+if not subtitle.exists():subtitle=C/'MUSE.srt'
 check_public(subtitle.read_text('utf-8-sig'))
 ver=''.join(sha(p) for p in [js,C/'timeline.json',scene_art,*sorted(P('projects/muse').glob('*.png'))])
 def run(i):

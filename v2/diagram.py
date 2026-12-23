@@ -2,18 +2,58 @@
 import re
 
 
-def check_diagram(plan, script):
+ARCHIVE = frozenset('muse unlearning openunlearning jensun uds npo simnpo altpo'.split())
+
+
+def check_duration(frames):
+    if not 120*60 <= frames <= 300*60:
+        raise ValueError(f'含片头 {frames/60:.2f} 秒，目标 120–300 秒。保持语速，调整讲稿后重新审阅。')
+
+
+def check_diagram(plan, script, *, new=False):
     def required(obj, key):
         val = obj.get(key)
         if not isinstance(val, str) or not val.strip():
             raise ValueError(f'缺少 {key}，请检查 {obj.get("id", "图解计划")}')
         return val.strip()
 
+    def formulas(parts):
+        if not new and 'formulas' not in plan:
+            return ''
+        items = plan.get('formulas')
+        if not isinstance(items, list):
+            raise ValueError('请登记核心公式 formulas，无适用公式时填空数组并说明原因')
+        if not items:
+            return ' 无适用公式：' + required(plan, 'formulaReason')
+        # Only spoken Chinese counts, never the English line or action notes.
+        if re.search(r'^\*\*(Reporter|Narrator)\*\*', script, re.M):
+            from v2.bilingual import read_script
+            zh = '\n'.join(z for scene in read_script(script) for _, _, z in scene)
+        else:
+            zh = '\n'.join(re.findall(r'^\*\*(?:记者|旁白)\*\*[ \t　]+(.+)$', script, re.M))
+        for eq in items:
+            target = required(eq, 'module')
+            if parts and target not in parts:
+                raise ValueError(f'公式对应模块未登记 {target}')
+            for key in ('source', 'expression', 'action'):
+                required(eq, key)
+            for key in ('variables', 'terms'):
+                entries = eq.get(key)
+                if not isinstance(entries, dict) or not entries:
+                    raise ValueError(f'请逐项填写 {key}')
+                for symbol in entries:
+                    phrase = required(entries, symbol)
+                    if not symbol.strip() or phrase not in zh:
+                        raise ValueError(f'{symbol} 的解释未在中文口播中找到：{phrase}')
+            if required(eq, 'example') not in zh:
+                raise ValueError('请在中文口播举例说明公式的作用')
+        return f' 已定位 {len(items)} 个公式的中文讲解，需人工核对符号、各项与原式。'
+
     mode = required(plan, 'mode')
     if mode == 'case':
         if plan.get('figures') or plan.get('walk'):
             raise ValueError('案例模式与已登记的主图冲突')
-        return '案例讲解，' + required(plan, 'reason')
+        return '案例讲解，' + required(plan, 'reason') + formulas({})
     if mode != 'diagram':
         raise ValueError('mode 应为 diagram 或 case')
     figures = plan.get('figures')
@@ -70,4 +110,4 @@ def check_diagram(plan, script):
     for extra in extras:
         required(extra, 'source')
         locate(extra, 'quote')
-    return f'图解顺序通过，覆盖 {len(seen)} 项，图外补充 {len(extras)} 项。仍需对照原图复核。'
+    return f'图解顺序通过，覆盖 {len(seen)} 项，图外补充 {len(extras)} 项。仍需对照原图复核。' + formulas(elements)

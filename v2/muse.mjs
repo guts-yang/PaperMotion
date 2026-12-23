@@ -3,14 +3,16 @@ import {readFileSync,writeFileSync,renameSync} from 'node:fs'
 import {spawn} from 'node:child_process'
 import {once} from 'node:events'
 import {bilingualCaption,sceneFrame} from './captions.mjs'
+import {fit} from './paper-fit.mjs'
 const english=process.argv[5]==='en'
-const root=english?'cache/bilingual/muse/':'cache/muse01/'
+const chinese=process.argv[5]==='zh'
+const root=chinese?'cache/zh/muse/':english?'cache/bilingual/muse/':'cache/muse01/'
 const visual=JSON.parse(readFileSync('cache/muse01/timeline.json'))
 let a='projects/muse/',rows=JSON.parse(readFileSync(root+'timeline.json')),W=1920,H=1080,cv=createCanvas(W,H),c=cv.getContext('2d')
 const N='#102441',G='#ffca42',B='#245689',M='#516783',P='#fff9eb',S='#e9f0f6',R='#bd442a',white='#fff'
 let i,k,t,r
 const A={}
-for(const name of ['p5','p7','p8','p9','table2','table3-news','figure4','figure6','cover'])A[name]=await loadImage(name=='cover'?'outputs/muse/review-01/cover.png':a+name+'.png')
+for(const name of ['p5','p7','p8','p9','table2','table3-news','figure4','figure6','cover'])A[name]=await loadImage(name=='cover'?'inputs/muse-scene.png':a+name+'.png')
 function box(x,y,w,h,col,b=0){c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,b);c.fill()}
 function txt(s,x,y,n,col=N,align='center',max=1640,b=true){c.fillStyle=col;c.font=(b?'bold ':'')+n+'px "Microsoft YaHei"';c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y,max)}
 function line(x,y,u,v,col=N,w=4){c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.strokeStyle=col;c.lineWidth=w;c.stroke()}
@@ -67,8 +69,11 @@ if(i===3){
  let q=at('给半句')
  if(k<q){title('不给原文，',123,355);title('还能答对吗？',123,468);badge('接手了什么职务？',375,675,511,G,N);page(5)}
  else{
- let v=E(q);card(107,167,1705,338);c.drawImage(A.table2,0,0,1612,500,146,179,1628,308)
- box(151,445,730*E(q,55),6,G);for(let j=0;j<2;j++){let y=606+j*128;let active=k>=at('换成问答')?j:!j;badge(j?'C2   问答':'C1   续写',256,y,282,active?G:S,N);txt(j?'接手了什么职务？':'他被任命为……',468,y,45,N,'left');txt('→',952,y,46,B);txt('苏格兰民族党新任财务主管',1049,y+bob*.35,44,active?N:M,'left')}
+ card(107,156,1705,382)
+ const table=fit(c,A.table2,140,168,1640,358,[0,226,1612,274])
+ const rowY=k>=at('换成问答')?493:411
+ box(table.px(188),table.py(rowY),686*table.scale*E(q,55),5,G)
+ for(let j=0;j<2;j++){let y=616+j*114;let active=k>=at('换成问答')?j:!j;badge(j?'C2   问答':'C1   续写',256,y,282,active?G:S,N);txt(j?'接手了什么职务？':'他被任命为……',468,y,45,N,'left');txt('→',952,y,46,B);txt('苏格兰民族党新任财务主管',1049,y+bob*.35,44,active?N:M,'left')}
  txt('译例     /     ROUGE-L F1   衡量文本重合程度',960,851,33,M)
  }
 }
@@ -78,9 +83,9 @@ if(i===4||i===5){
  let b=i===4,seq=b?[[0,110,188,'梯度上升法','GA'],[at('续写'),179,188,'C1   续写','0.0'],[at('问答'),262,188,'C2   问答','0.0'],[at('先往右'),460,144,'C4   保留集','？'],[at('只学'),440,174,'重训参照','55.0'],[at('还是零'),440,188,'梯度上升','0.0']]:[[0,127,225,'保留集训练','NPO + GDR'],[at('续写'),179,225,'C1   续写','1.2'],[at('可一换'),262,225,'C2   问答','54.6'],[at('连参照'),262,174,'重训参照','33.1']]
  let n=seq.findLastIndex(u=>k>=u[0]),[f,x,y,label,num]=seq[n],next=seq[n+1]
  card(105,157,1710,510)
- c.drawImage(A['table3-news'],0,312,1612,516,155,181.5,1612,451.5)
- let px=v=>155+(v-105)*4,py=v=>171+(v-128)*3.5
- let width=b&&n===3?310:n?99:148
+ const table=fit(c,A['table3-news'],130,172,1660,480,[0,312,1612,516])
+ let px=v=>table.px((v-105)*4),py=v=>table.py((v-53)*4)
+ let width=(b&&n===3?310:n?99:148)*table.scale
  if(!n&&b)x=128
  let xx=px(x),yy=py(y)
  box(xx-width/2,yy-21,width,42,'#ffbf335a',7)
@@ -103,13 +108,13 @@ if(i===6){
  let u=E(at('擦得')-23,65);if(u){box(120,676,676*u,45,'#ffedbc',3);dot(122+676*u,696,26,G)}
  }else if(k<at('把要求')){title('C3   成员推断',120,391);txt('能认出训练过的新闻吗？',120,548,50,B,'left');page(8)}
  else{
- card(1039,163,738,714);c.drawImage(A.figure4,1055,175,705,683)
+ card(1039,163,738,714);const plot=fit(c,A.figure4,1055,175,705,683)
  badge('C3   成员推断',340,241,455)
  title('能分开两组吗？',116,381)
  badge('要求忘掉的新闻',328,536,431,G,N);badge('未参与训练的新闻',780,536,437,B)
  txt('重训曲线接近随机猜测的对角线',117,706,45,N,'left')
  txt('向两侧偏离，都值得检查',117,794,37,M,'left')
- let u=E(at('混在一起')-30,166);dot(1170+525*u,516-291*u,12,R)
+ let u=E(at('混在一起')-30,166);dot(plot.px(130+595*u),plot.py(398-338*u),12,R)
  }
 }
 if(i===7){
@@ -117,16 +122,16 @@ if(i===7){
  else if(k<396){title('如果请求变多呢？',110,414);badge('规模   ×   连续请求',380,611,535,G,N);page(9)}
  else{
  let j=k>=555?1:0
- card(822,160,971,718);c.drawImage(A.figure6,844,173,926,684)
- let x=954+j*420;box(x,240,398,320,'#ffc8331c',9);box(x,575,398,8,G)
+ card(822,160,971,718);const plot=fit(c,A.figure6,844,173,926,684)
+ let x=plot.px(93+j*366),pw=331*plot.scale;box(x,plot.py(80),pw,264*plot.scale,'#ffc8331c',9);box(x,plot.py(342),pw,7,G)
  badge(j?'C6   连续请求':'C5   规模',335,229,451,G,N)
  title(j?'分四批删':'一次删更多',113,379,660)
  txt(j?'第 1 次   →   第 4 次':'80 万   →   330 万',118,516,54,B,'left')
  txt(j?'接着上一次的模型继续':'单位  /  token',119,603,37,M,'left')
- dot(x+20+338*E(j?685:396,j?190:142),575,11,N);txt('保留集表现总体下降',115,767+bob,53,N,'left',675)
+ dot(x+12+(pw-24)*E(j?685:396,j?190:142),plot.py(342),11,N);txt('保留集表现总体下降',115,767+bob,53,N,'left',675)
  }
 }
-if(english)bilingualCaption(c,rows[i].subs,outputFrame,N);else {box(113,918,1694,104,N,21);txt(r.subs.findLast(x=>x[0]<=k)[1],960,968,50,white,'center',1630)}
+if(english||chinese)bilingualCaption(c,rows[i].subs,outputFrame,N);else {box(113,918,1694,104,N,21);txt(r.subs.findLast(x=>x[0]<=k)[1],960,968,50,white,'center',1630)}
 box(0,1070,W,10,'#eadfc7');box(0,1070,W*(rows[i].start+outputFrame+1)/rows.reduce((s,row)=>s+row.n,0),10,G)
 }
 const [mode,id,F]=process.argv.slice(2)
@@ -134,7 +139,7 @@ i=+id;r=visual[i]
 let outputFrame
 function draw(f){
  outputFrame=f
- k=english?sceneFrame(r,rows[i],f):f
+ k=(english||(chinese&&rows[0].references))?sceneFrame(r,rows[i],f):f
  t=k/60
  frame()
 }

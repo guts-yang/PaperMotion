@@ -45,6 +45,10 @@ class WorkflowTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 release.short_copy({**meta,k:v})
         check_public('TOFU · Maini et al. / Figure 7')
+        check_public('https://proceedings.mlr.press/v306/xu26cd.html')
+        for term in ('https://github.com/org/repo','D:/private','链接C:\\private'):
+            with self.assertRaises(ValueError):
+                check_public(term)
         for source in ('layout.py','v2/film.mjs'):
             content=Path(source).read_text('utf8')
             check_public(*(line for line in content.splitlines() if 'ImageFont.truetype(' not in line))

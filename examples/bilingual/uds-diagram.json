@@ -1,0 +1,150 @@
+{
+  "mode": "diagram",
+  "figures": [
+    {
+      "figure": "图1",
+      "source": "ACL 2026.emnlp-main.18 p.403",
+      "parts": {
+        "F": "完整模型",
+        "R": "蓝色来源",
+        "T": "教师强制",
+        "A": "蓝虚线和后续层",
+        "D": "第一阶段降幅",
+        "K": "相关层筛选",
+        "U": "红色来源",
+        "B": "红虚线与第二阶段降幅",
+        "L": "逐层比值",
+        "C": "截断",
+        "W": "加权与刻度"
+      }
+    }
+  ],
+  "overview": "Figure one shows",
+  "walk": [
+    {
+      "covers": [
+        "F"
+      ],
+      "input": "全量资料",
+      "operation": "计算原始预测",
+      "output": "参照概率",
+      "action": "两处黑色目标同时亮起",
+      "quote": "It learned all the profiles"
+    },
+    {
+      "covers": [
+        "R"
+      ],
+      "input": "保留集",
+      "operation": "排除目标人物",
+      "output": "保留模型",
+      "action": "点亮左侧蓝色模型",
+      "quote": "The retain model skipped"
+    },
+    {
+      "covers": [
+        "T"
+      ],
+      "input": "问题和前缀",
+      "operation": "逐词给定正确前文",
+      "output": "两个预测位置",
+      "action": "沿底部前缀到橙色实体",
+      "quote": "Then we supply"
+    },
+    {
+      "covers": [
+        "A"
+      ],
+      "input": "保留模型状态",
+      "operation": "同层替换并继续计算",
+      "output": "新对数概率",
+      "action": "同时追踪两条虚线到右侧",
+      "quote": "copy the retain model"
+    },
+    {
+      "covers": [
+        "D"
+      ],
+      "input": "原始与替换后概率",
+      "operation": "逐词对数差取平均",
+      "output": "蓝色降幅",
+      "action": "框选蓝色公式",
+      "quote": "Average the drop"
+    },
+    {
+      "covers": [
+        "K"
+      ],
+      "input": "蓝色降幅",
+      "operation": "严格大于0.05",
+      "output": "入选层",
+      "action": "定位右侧第一行",
+      "quote": "Only layers with a drop"
+    },
+    {
+      "covers": [
+        "U"
+      ],
+      "input": "遗忘模型",
+      "operation": "相同位置抽取",
+      "output": "新状态",
+      "action": "回到红色来源",
+      "quote": "signals come from the model"
+    },
+    {
+      "covers": [
+        "B"
+      ],
+      "input": "遗忘模型状态",
+      "operation": "同层替换后重算",
+      "output": "红色降幅",
+      "action": "沿两条红虚线到红框",
+      "quote": "Same layer, same positions"
+    },
+    {
+      "covers": [
+        "L"
+      ],
+      "input": "两次降幅",
+      "operation": "红除以蓝",
+      "output": "单层比值",
+      "action": "示例代入右侧第二行",
+      "quote": "Divide the red drop"
+    },
+    {
+      "covers": [
+        "C"
+      ],
+      "input": "单层比值",
+      "operation": "截至零和一之间",
+      "output": "层分数",
+      "action": "点亮上下界",
+      "quote": "Clip each ratio"
+    },
+    {
+      "covers": [
+        "W"
+      ],
+      "input": "入选层",
+      "operation": "以蓝色降幅为权重",
+      "output": "单题分数",
+      "action": "沿分母移至刻度",
+      "quote": "carry more weight"
+    }
+  ],
+  "recap": "Back to the full picture",
+  "extras": [
+    {
+      "source": "p.403 式6",
+      "quote": "Average over questions"
+    },
+    {
+      "source": "p.406 表4",
+      "quote": "Table four looks"
+    },
+    {
+      "source": "p.405 表3",
+      "quote": "They compared twenty metrics"
+    }
+  ]
+}

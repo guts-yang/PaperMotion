@@ -1,0 +1,9 @@
+{
+  "paper": "Unlearning",
+  "headline": "Unlearning Isn’t Deletion  准确率归零，还能学回来吗？",
+  "focus": "同一模型在遗忘集上降至零分后，用不同来源的数据微调，恢复程度不同",
+  "visual": "一张卷边的珊瑚红色 0% 贴纸，揭开一角露出下方青绿色的对勾，暗示分数背后的可恢复性",
+  "layout": "左侧大字两行及论文短题，右侧超大撕角纸贴，浅暖灰纸面与真实斜投影",
+  "source": "../inputs/uid-peel.png",
+  "sha256": "14c33de3c746de90d35d068a246e994ebbad7311d5ddacc93c5993d00dd76462"
+}

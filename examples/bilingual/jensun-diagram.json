@@ -1,0 +1,80 @@
+{
+  "mode": "diagram",
+  "figures": [
+    {
+      "figure": "图12",
+      "source": "arXiv v2 p.24，定义 p.6",
+      "parts": {
+        "G": "Standard 灰",
+        "P": "JP 粉",
+        "J": "语义裁判，图注",
+        "I": "JICR 浅蓝",
+        "W": "JW 深蓝，按题汇总"
+      }
+    }
+  ],
+  "overview": "Figure twelve shows",
+  "walk": [
+    {
+      "covers": [
+        "G"
+      ],
+      "input": "原题",
+      "operation": "单次作答",
+      "output": "标准正确率",
+      "action": "灰柱与秒表",
+      "quote": "The gray bar"
+    },
+    {
+      "covers": [
+        "P"
+      ],
+      "input": "同一事实",
+      "operation": "十五种改写",
+      "output": "逐题任一命中",
+      "action": "粉柱旁铺开十五格",
+      "quote": "For the pink bar"
+    },
+    {
+      "covers": [
+        "J"
+      ],
+      "input": "回答与标准答案",
+      "operation": "语义判分",
+      "output": "每次对错",
+      "action": "两种时长对齐",
+      "quote": "A separate model checks"
+    },
+    {
+      "covers": [
+        "I"
+      ],
+      "input": "同一组改写",
+      "operation": "各前置三组保留问答",
+      "output": "带上下文命中",
+      "action": "浅蓝柱旁插入三张卡",
+      "quote": "For the light blue bar"
+    },
+    {
+      "covers": [
+        "W"
+      ],
+      "input": "两路逐题结果",
+      "operation": "取并集再平均",
+      "output": "最坏情况正确率",
+      "action": "深蓝柱旁同题合并",
+      "quote": "The dark blue bar combines"
+    }
+  ],
+  "recap": "Back to the full chart",
+  "extras": [
+    {
+      "source": "p.4 式2、3",
+      "quote": "JensUn uses Jensen-Shannon"
+    },
+    {
+      "source": "p.10 表3",
+      "quote": "Table three follows"
+    }
+  ]
+}

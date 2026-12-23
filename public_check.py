@@ -9,7 +9,8 @@ def check_public(*fields):
         flat=re.sub(r'[^a-z0-9]', '', text)
         if any(token in flat for token in ('papermotion','gutsyang','aivideooutputs')):
             raise ValueError('Internal project, repository or account reference in public material')
-        if re.search(r'(github\.com|git@github|file:///|[a-z]:[\\/])', text):
+        # Do not mistake the end of an HTTPS scheme for a Windows drive.
+        if re.search(r'(github\.com|git@github|file:///|[a-z]:[\\/])', re.sub(r'\bhttps?://', ' ', text)):
             raise ValueError('Repository URL or local path in public material')
 
 

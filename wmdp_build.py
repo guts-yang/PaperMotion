@@ -12,7 +12,7 @@ def dump(p,x):p.write_text(json.dumps(x,indent=2),'utf8')
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 js=P('v2/wmdp.mjs')
 subtitle=O/'WMDP.srt'
-if not subtitle.exists():subtitle=P('outputs/wmdp/fast01/WMDP.srt')
+if not subtitle.exists():subtitle=C/'WMDP.srt'
 check_public(subtitle.read_text('utf-8-sig'))
 ver=''.join(sha(p) for p in [C/'timeline.json',P('projects/wmdp/evidence.json'),*sorted(P('projects/wmdp').glob('*.png'))])
 def run(i):

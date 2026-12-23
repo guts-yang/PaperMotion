@@ -1,0 +1,166 @@
+{
+  "mode": "diagram",
+  "figures": [
+    {
+      "figure": "Fig. 1a–b",
+      "source": "Xu et al. ICML 2026, PDF p.2，§4.1 pp.5–7、A.3 p.15",
+      "parts": {
+        "red": "Forget Accuracy 红虚线",
+        "blue": "Retain Accuracy 蓝实线",
+        "upU": "上排 Unlearning",
+        "upR": "上排 Relearning",
+        "upO": "上排 Original",
+        "upOU": "原始到遗忘 ↑排",
+        "upM": "上排 Unlearned",
+        "upMR": "遗忘到再学习 ↑排",
+        "upE": "上排 Relearned",
+        "dnU": "下排 Unlearning",
+        "dnR": "下排 Relearning",
+        "dnO": "下排 Original",
+        "dnOU": "原始到遗忘 下排",
+        "dnM": "下排 Unlearned",
+        "dnMR": "遗忘到再学习 下排",
+        "dnE": "下排 Relearned",
+        "orig": "Original 原模型",
+        "upd": "Updated 遗忘或再学习后",
+        "sim": "PCA Similarity 两方向夹角",
+        "shift": "PCA Shift 质心位移",
+        "cka": "CKA 激活子空间比较箭头",
+        "fim": "FIM 参数与损失曲线"
+      }
+    }
+  ],
+  "overview": "论文的图一，画出了两种结局",
+  "walk": [
+    {
+      "covers": [
+        "red",
+        "blue"
+      ],
+      "input": "两组数据",
+      "operation": "读虚线与实线图例",
+      "output": "遗忘与保留两条准确率曲线",
+      "action": "先红后蓝，沿图例落点",
+      "quote": "红色虚线，是希望模型忘掉的那批数据上的准确率"
+    },
+    {
+      "covers": [
+        "upU",
+        "upR"
+      ],
+      "input": "上排两条线",
+      "operation": "依次追踪请求和再学习",
+      "output": "两项同时下跌又恢复",
+      "action": "沿分隔线左右移动",
+      "quote": "先看上排。遗忘请求一个接一个地来"
+    },
+    {
+      "covers": [
+        "upO",
+        "upOU",
+        "upM",
+        "upMR",
+        "upE"
+      ],
+      "input": "上排激活子空间",
+      "operation": "沿两支箭头比较三个版本",
+      "output": "亮斑结构稳定",
+      "action": "三幅依序放大，常驻示意字样",
+      "quote": "从左到右，依次是原模型、遗忘后、再学习后"
+    },
+    {
+      "covers": [
+        "dnU",
+        "dnR",
+        "dnO",
+        "dnOU",
+        "dnM",
+        "dnMR",
+        "dnE"
+      ],
+      "input": "下排同样两组线与子空间",
+      "operation": "从原始状态看遗忘再到再学习",
+      "output": "图样散开且成绩仍低",
+      "action": "回下排起点，标出两处转折与两支箭头",
+      "quote": "可下排这两条线，不也跌到底了吗？"
+    },
+    {
+      "covers": [
+        "orig",
+        "upd"
+      ],
+      "input": "同一批探测样本",
+      "operation": "比较原模型与两个更新版本的逐层反应",
+      "output": "激活点云示意",
+      "action": "回到右侧四格，原始与更新图例对齐",
+      "quote": "把同一批样本，分别交给这三个版本的模型"
+    },
+    {
+      "covers": [
+        "sim"
+      ],
+      "input": "主轴",
+      "operation": "比较夹角",
+      "output": "方向变化",
+      "action": "指向两轴夹角",
+      "quote": "主成分相似度，看点云的主要方向转了多少"
+    },
+    {
+      "covers": [
+        "shift"
+      ],
+      "input": "投影点云",
+      "operation": "比较中心",
+      "output": "位置变化",
+      "action": "沿质心箭头移动",
+      "quote": "主成分偏移，看投影后点云的中心挪了多远"
+    },
+    {
+      "covers": [
+        "cka"
+      ],
+      "input": "两套激活",
+      "operation": "比较样本间关系",
+      "output": "子空间相似度",
+      "action": "跟随热图箭头",
+      "quote": "再用 CKA 看样本之间的相似关系还像不像原来"
+    },
+    {
+      "covers": [
+        "fim"
+      ],
+      "input": "探测损失",
+      "operation": "比较参数敏感性",
+      "output": "敏感性变化",
+      "action": "标出横轴参数和纵轴损失，圈两条曲线",
+      "quote": "费舍尔信息，衡量损失对参数变化有多敏感"
+    }
+  ],
+  "recap": "回到全图。同样是分数触底，内部变化可能很不一样",
+  "extras": [
+    {
+      "source": "pp.5–7 平均主成分距离",
+      "quote": "作者还把各层点云中心移动的距离，取了个平均值"
+    },
+    {
+      "source": "p.8 §5.2 输出敏感性",
+      "quote": "有时只要一点变化，排在第一的答案就换了"
+    },
+    {
+      "source": "p.18 Table 12 再学习预算",
+      "quote": "现在，只拿出原来要求它忘掉的那批数据的十分之一"
+    },
+    {
+      "source": "p.18 §A.4.2 数据来源",
+      "quote": "换成等量的保留数据，准确率只有百分之零点零五"
+    },
+    {
+      "source": "p.3 Table 1 两轴分类",
+      "quote": "作者用两个问题，把结果分成四类"
+    },
+    {
+      "source": "p.9 Table 5 受限恢复",
+      "quote": "有种方法专门挑出一部分参数来改，在受限测试里接近了这个目标"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "zh": {
+    "title": "模型答不出来，知识就删掉了吗？",
+    "body": "遗忘集准确率降到零后，只用原遗忘集的十分之一做微调，准确率就回到 67.28%。换成等量无关数据，结果只有 0.02%。",
+    "tags": [
+      "机器遗忘",
+      "大语言模型",
+      "人工智能"
+    ]
+  },
+  "en": {
+    "title": "Does a zero score prove deletion?",
+    "body": "What happens when the same model relearns from three different sources?",
+    "tags": [
+      "MachineUnlearning",
+      "LLMs",
+      "ICML"
+    ]
+  }
+}

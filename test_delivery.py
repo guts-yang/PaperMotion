@@ -32,7 +32,7 @@ class DeliveryTests(TestCase):
         for i,size in enumerate([(1600,1200),(1672,941)]):
             Image.new('RGB',size,'red').save(self.cover)
             folder = package(self.video,self.cover,self.post,root=self.out)
-            self.assertEqual(folder.name, f'MUSE-{date.today():%Y%m%d}'+('-02' if i else ''))
+            self.assertEqual(folder.name, f'{date.today():%Y%m%d}-MUSE'+('-02' if i else ''))
             self.assertEqual({p.name for p in folder.iterdir()},
                              {'MUSE-en.mp4','cover-4x3.png','cover-16x9.png','publish.txt'})
             self.assertEqual((folder/self.video.name).read_bytes(), b'film')
@@ -41,6 +41,17 @@ class DeliveryTests(TestCase):
                 with Image.open(folder/f'cover-{a}x{b}.png') as im:
                     self.assertEqual(im.width*b,im.height*a)
         self.assertEqual(len(list(self.out.iterdir())),2)
+
+    def test_publication_source_and_delivery_date_are_separate(self):
+        Image.new('RGB',(1280,720)).save(self.cover)
+        post = self.root/'muse-publish.json'
+        post.write_text(json.dumps(dict(title='测试',body='简介',tags=['论文'])), 'utf8')
+        folder = package(self.video,self.cover,post,root=self.out,delivery_date=date(2026,12,22))
+        self.assertEqual(folder.name, '20261222-MUSE-机器遗忘六维评测')
+        text=(folder/'publish.txt').read_text('utf8')
+        for term in ('ICLR 2025','2025年4月','Weijia Shi','https://proceedings.iclr.cc/','2024年7月','预印本'):
+            self.assertIn(term,text)
+        self.assertNotIn('20261222',text)
 
     def test_error_leaves_no_incomplete_release(self):
         Image.new('RGB',(1280,720)).save(self.cover)

@@ -1,0 +1,121 @@
+{
+  "openunlearning": {
+    "title": "OpenUnlearning",
+    "topic": "给遗忘指标打分",
+    "keywords": [
+      "忠实性",
+      "稳健性",
+      "隐私"
+    ],
+    "year": "NeurIPS 2025"
+  },
+  "muse": {
+    "title": "MUSE",
+    "topic": "遗忘的六项测试",
+    "keywords": [
+      "记忆",
+      "隐私",
+      "保留能力"
+    ],
+    "year": "Shi et al.  2024"
+  },
+  "unlearning": {
+    "title": "UnlearningIsntDeletion",
+    "displayTitle": "Unlearning Isn’t Deletion",
+    "topic": "零分之后，还能学回来吗？",
+    "keywords": [
+      "准确率",
+      "再学习",
+      "内部表征"
+    ],
+    "year": "ICML 2026",
+    "titleBox": [
+      134,
+      88,
+      330,
+      36
+    ]
+  },
+  "jensun": {
+    "title": "JensUn",
+    "displayTitle": "JensUn",
+    "topic": "换个问法，模型还记得吗？",
+    "keywords": [
+      "改写",
+      "遗忘",
+      "保留"
+    ],
+    "year": "NeurIPS 2026",
+    "titleBox": [
+      115,
+      98,
+      382,
+      40
+    ]
+  },
+  "uds": {
+    "title": "UDS",
+    "topic": "模型说不知道，究竟忘了多深？",
+    "keywords": [
+      "激活替换",
+      "逐层对照",
+      "遗忘深度"
+    ],
+    "year": "EMNLP 2026",
+    "titleBox": [
+      115,
+      70,
+      381,
+      20
+    ]
+  },
+  "npo": {
+    "title": "NPO",
+    "topic": "忘掉答案，怎么连常识也丢了？",
+    "keywords": [
+      "梯度上升",
+      "负偏好",
+      "保留训练"
+    ],
+    "year": "COLM 2024",
+    "titleBox": [
+      36,
+      145,
+      540,
+      61
+    ]
+  },
+  "simnpo": {
+    "title": "SimNPO",
+    "topic": "短答案为什么更难忘？",
+    "keywords": [
+      "参考模型",
+      "答案长度",
+      "再学习"
+    ],
+    "year": "NeurIPS 2025",
+    "titleBox": [
+      36,
+      145,
+      540,
+      61
+    ]
+  },
+  "altpo": {
+    "title": "AltPO-COLING",
+    "displayTitle": "AltPO",
+    "topic": "为什么要奖励错误答案？",
+    "keywords": [
+      "替代答案",
+      "偏好训练",
+      "回答质量"
+    ],
+    "year": "COLING 2025",
+    "titleBox": [
+      145,
+      72,
+      323,
+      37
+    ]
+  }
+}

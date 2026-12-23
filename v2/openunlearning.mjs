@@ -1,17 +1,22 @@
 // Original explanatory diagrams after Dorna et al., NeurIPS 2025. Frame times follow English cues.
-import {createCanvas} from '@napi-rs/canvas'
+import {createCanvas,loadImage} from '@napi-rs/canvas'
+import {fit} from './paper-fit.mjs'
 import {spawn} from 'node:child_process'
 import {readFileSync,renameSync,writeFileSync} from 'node:fs'
 import {once} from 'node:events'
 import {bilingualCaption} from './captions.mjs'
-const root='cache/bilingual/openunlearning/',rows=JSON.parse(readFileSync(root+'timeline.json'))
+const chinese=process.argv[4]==='zh'
+const root=chinese?'cache/zh/openunlearning/':'cache/bilingual/openunlearning/',rows=JSON.parse(readFileSync(root+'timeline.json'))
+const assets={}
+if(chinese)for(const n of [3,6,8])for(const stem of ['page','figure'])assets[stem+n]=await loadImage(root+stem+n+'.png')
 const i=Number(process.argv[2]),F=process.argv[3],r=rows[i],cv=createCanvas(1920,1080),c=cv.getContext('2d')
 const ink='#102f36',green='#007960',mint='#a6efd1',gold='#ffd555',red='#ca452d',paper='#faf8ef',white='#ffffff',pale='#e3eee7',grey='#456567',sea='#154b4a'
 const titles=['谁排第一？','给遗忘指标打分','要忘掉哪些人？','同一个模型，两份成绩','谁学过这些资料？','把两组模型分开','哪些模型可以参加压力测试？','量化后，分数会反弹吗？','再学一遍，谁学得更快？','怎样给指标打总分？','三套基准，这次用哪套？','同一指标，两种表现','把隐私算进去']
 const refs=['表 6、表 3    ·    p.38 / 9','图 1    ·    p.3','图 1    ·    p.3 / 5 / 24','图 1    ·    p.3','图 3a    ·    p.6 / 31','图 3a    ·    p.6','图 3b    ·    p.6 / 8','图 3b    ·    p.6 / 7','图 3b    ·    p.6 / 31','图 3、式 4    ·    p.6 / 8','表 1    ·    p.4 / 24','表 2    ·    p.8','表 6、表 3    ·    p.38 / 9']
 let f,t,j
 const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>.5-.5*Math.cos(Math.PI*clamp(x)),at=(n,d=28)=>ease((f-n)/d),cue=n=>r.subs[n][0],go=(n,d=28)=>at(cue(n),d)
-const word=(s,k=0)=>r.words.filter(([w])=>w.toLowerCase()===s)[k][1]
+const terms={last:'垫',privacy:'隐私',forget:'忘掉',cutoff:'分界线',four:'四比特',jumps:'上升'}
+const word=(s,k=0)=>r.words.filter(([w])=>w.toLowerCase()===(chinese?terms[s]:s))[k][1]
 function box(x,y,w,h,b,rad=20){c.fillStyle=b;c.beginPath();c.roundRect(x,y,w,h,rad);c.fill()}
 function dot(x,y,a,b){c.fillStyle=b;c.beginPath();c.arc(x,y,a,0,Math.PI*2);c.fill()}
 function line(x,y,a,b,col=ink,w=4){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.stroke()}
@@ -53,8 +58,27 @@ function grid(x,y,cols,n,step,color,progress=1){
  for(let k=0;k<n;k++){let a=clamp(progress*1.3-k/n*.3)
  if(a)box(x+(k%cols)*step,y+Math.floor(k/cols)*step,step*.79*a,step*.79*a,typeof color==='function'?color(k):color,Math.max(2,step/8))}
 }
-// Page locators are diagrams of page regions, never fabricated article text.
+function original(n,duration,region){
+ if(f>=duration)return
+ const fade=1-at(duration-24,24)
+ layer(fade,()=>{
+  box(65,215,1790,663,paper,0)
+  const left=fit(c,assets['page'+n],98,226,486,634)
+  const [x,y,w,h]=region
+  c.strokeStyle=red;c.lineWidth=3
+  c.strokeRect(left.px(x*1.5),left.py(y*1.5),w*left.scale*1.5,h*left.scale*1.5)
+  const g=at(0,44)
+  const right=fit(c,assets['figure'+n],620+90*(1-g),235,1180,606)
+  if(n===8)box(right.left,right.py(410),right.dw*at(40,35),45*right.scale,'#ffd55560',1)
+  tx('论文原图   /   第 '+n+' 页',1208,862,25,grey)
+ })
+}
 function locate(page,tag){
+ if(chinese){
+  if(page===3)original(3,cue(3)+8,[106,70,387,185])
+  if(page===8)original(8,cue(2)-8,[140,130,332,180])
+  return
+ }
  let a=1-at(70,26);layer(a,()=>{
  box(94,242,1732,590,ink,24)
  box(318,278,384,499,paper,5)
@@ -286,6 +310,7 @@ function draw(frame){
  f=frame;t=f/60;j=r.subs.findLastIndex(([s])=>s<=f)
  base();c.save();c.translate(0,12*(1-at(0,19)))
  ;[board,pipeline,authors,branches,pools,distribution,filter,quant,relearn,()=>overview(),benchmarks,rouge,board][i]()
+ if(chinese&&i===4)original(6,cue(2)+30,[136,72,330,206])
  c.restore()
  bilingualCaption(c,r.subs,f,ink)
  if(f)box(110,1047,1700*f/r.n,5,gold,2)

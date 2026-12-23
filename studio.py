@@ -16,7 +16,11 @@ from public_check import check_public, check_media
 C=Path('cache/v2')
 SCRIPT=Path('examples/TOFU-v2-review.md')
 PAPER=Path('inputs/TOFU.pdf')
-OUT=Path('outputs/tofu/clean')
+def latest_tofu():
+    folders = sorted(Path('outputs').glob('????????-TOFU-*/TOFU-v2.mp4'))
+    return folders[-1].parent if folders else Path('outputs/tofu/clean')
+
+OUT=latest_tofu()
 POST=Path('examples/tofu-publish.json')
 PROOFS=('preview','evidence')
 
@@ -83,21 +87,36 @@ def build(rows,ids):
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('stage',choices=['diagram','status','prepare','preview','render','review','package'])
-    parser.add_argument('--paper',help='Use the English + zh/en pipeline for a paper ID')
+    parser.add_argument('stage',choices=['voices','diagram','status','prepare','preview','render','review','package'])
+    parser.add_argument('--legacy-voices',action='store_true',help='Reproduce historical Chinese system voices')
+    parser.add_argument('--paper',help='Use the bilingual pipeline for a paper ID')
+    parser.add_argument('--audio',choices=['zh','en'],help='Narration for --paper (default zh)')
     parser.add_argument('--folder',type=Path,default=OUT,help='Existing release for review or package')
     parser.add_argument('--cover',type=Path)
     parser.add_argument('--frames',action='store_true')
     parser.add_argument('--plan',type=Path,help='Figure inventory and walkthrough JSON')
     parser.add_argument('--script',type=Path,help='V2 review script for diagram check')
     args=parser.parse_args()
+    if args.legacy_voices and (not args.paper or args.audio=='en'):
+        parser.error('--legacy-voices requires --paper and Chinese audio')
+    if args.stage=='voices':
+        from v2.reference_voices import references,inspect_audio
+        try:
+            inspect_audio(references())
+        except ValueError as exc:
+            parser.error(str(exc))
+        return
+    if args.audio and not args.paper:
+        parser.error('--audio requires --paper')
     if args.stage=='diagram':
-        from v2.diagram import check_diagram
+        from v2.diagram import ARCHIVE, check_diagram
         if not args.plan or not args.script:
             parser.error('diagram requires --plan and --script')
         try:
             plan=json.loads(args.plan.read_text('utf-8-sig'))
-            print(check_diagram(plan,args.script.read_text('utf-8-sig')))
+            script=args.script.read_text('utf-8-sig')
+            archived=args.script.stem in ARCHIVE and args.script.resolve()==(Path('examples/bilingual')/args.script.name).resolve()
+            print(check_diagram(plan,script,new=not archived))
         except (OSError,ValueError,TypeError,AttributeError) as exc:
             parser.error(str(exc))
         return
@@ -109,6 +128,14 @@ def main():
             parser.error('Invalid paper ID')
         if args.stage not in ('prepare','status','preview','render'):
             parser.error('Use status, prepare, preview or render with --paper')
+        if args.audio!='en':
+            from mandarin_build import produce
+            if args.stage in ('preview','render') and args.paper not in ('openunlearning','muse','unlearning','jensun','uds','npo','simnpo','altpo'):
+                parser.error('Connect the custom Mandarin scene renderer for this paper first')
+            try:
+                return produce(args.paper,args.stage,args.legacy_voices)
+            except (ValueError,FileNotFoundError) as exc:
+                parser.error(str(exc))
         from v2.bilingual import approved,run
         scenes=approved(args.paper)
         post=Path('examples/bilingual')/(args.paper+'-publish.json')

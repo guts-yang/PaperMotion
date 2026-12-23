@@ -1,0 +1,117 @@
+{
+  "mode": "diagram",
+  "figures": [
+    {
+      "figure": "图1",
+      "source": "arXiv v2 p.2，式3–5",
+      "parts": {
+        "GA": "左侧梯度上升",
+        "G": "左下梯度",
+        "D": "右侧偏好对",
+        "N": "中部负偏好",
+        "W": "下方加权箭头",
+        "R": "冻结参照",
+        "V": "中下方梯度",
+        "B": "左向极限"
+      }
+    }
+  ],
+  "overview": "Figure one connects",
+  "walk": [
+    {
+      "covers": [
+        "GA"
+      ],
+      "input": "职业答案",
+      "operation": "反转训练方向",
+      "output": "压低概率",
+      "action": "亮起左框",
+      "quote": "Gradient ascent reverses"
+    },
+    {
+      "covers": [
+        "G"
+      ],
+      "input": "已低概率样本",
+      "operation": "仍反向更新",
+      "output": "可能影响共用参数",
+      "action": "向下追踪",
+      "quote": "can still drive a large update"
+    },
+    {
+      "covers": [
+        "D"
+      ],
+      "input": "两条回答",
+      "operation": "比较优先级",
+      "output": "偏好不知道",
+      "action": "右侧双卡并列",
+      "quote": "direct preference optimization compares"
+    },
+    {
+      "covers": [
+        "N"
+      ],
+      "input": "一对回答",
+      "operation": "去除偏好回答",
+      "output": "只保留负例",
+      "action": "沿左箭头回中部",
+      "quote": "Drop the preferred answer"
+    },
+    {
+      "covers": [
+        "W"
+      ],
+      "input": "单样本梯度",
+      "operation": "乘权重",
+      "output": "加权更新",
+      "action": "点亮底部箭头",
+      "quote": "Each example gets its own weight"
+    },
+    {
+      "covers": [
+        "R"
+      ],
+      "input": "同一答案",
+      "operation": "当前概率除原概率",
+      "output": "概率比",
+      "action": "复制卡片",
+      "quote": "Divide the current probability"
+    },
+    {
+      "covers": [
+        "V"
+      ],
+      "input": "概率比",
+      "operation": "代入权重",
+      "output": "样本贡献",
+      "action": "移动刻度",
+      "quote": "the weight drops to a half"
+    },
+    {
+      "covers": [
+        "B"
+      ],
+      "input": "逆温度趋零",
+      "operation": "固定比值",
+      "output": "趋向GA",
+      "action": "高亮左向箭头",
+      "quote": "as beta approaches zero"
+    }
+  ],
+  "recap": "Back to the full diagram",
+  "extras": [
+    {
+      "source": "p.10 图6",
+      "quote": "In the TOFU experiment"
+    },
+    {
+      "source": "p.25 式17",
+      "quote": "added practice on the answers"
+    },
+    {
+      "source": "p.25 KS",
+      "quote": "The statistical test found"
+    }
+  ]
+}

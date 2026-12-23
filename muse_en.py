@@ -25,7 +25,7 @@ def build(stage):
     cover=selected_cover(P('examples/muse-publish.json'))
     meta=json.loads(post.read_text('utf8'))
     short_copy(meta)
-    src=[js,P('v2/captions.mjs'),C/'timeline.json',P('cache/muse01/timeline.json'),P('outputs/muse/review-01/cover.png'),*sorted(P('projects/muse').glob('*.png'))]
+    src=[js,P('v2/captions.mjs'),C/'timeline.json',P('cache/muse01/timeline.json'),P('inputs/muse-scene.png'),*sorted(P('projects/muse').glob('*.png'))]
     version=''.join(map(digest,src))
     def run(i):
         p=C/f'{i}.mp4'

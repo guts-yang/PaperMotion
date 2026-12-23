@@ -5,7 +5,6 @@ import edge_tts, imageio_ffmpeg
 import numpy as np
 import wave
 C=Path('cache/v2')
-O=Path('outputs/tofu/v2')
 F=imageio_ffmpeg.get_ffmpeg_exe()
 L=[x.split('**　',1)[1].replace('**','') for x in Path('examples/TOFU-v2-review.md').read_text('utf8').splitlines() if x.startswith(('**旁白**','**模型**'))]
 assert len(L)==13

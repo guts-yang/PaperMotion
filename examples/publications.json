@@ -1,0 +1,96 @@
+{
+  "tofu": {
+    "keyword": "TOFU-虚构作者遗忘测试",
+    "title": "TOFU: A Task of Fictitious Unlearning for LLMs",
+    "authors": "Pratyush Maini、Zhili Feng、Avi Schwarzschild、Zachary C. Lipton、J. Zico Kolter",
+    "venue": "COLM 2024（首届语言建模会议）",
+    "published": "2024年10月",
+    "source": "COLM 2024 会议论文，OpenReview",
+    "url": "https://openreview.net/forum?id=B41hNBoWLo",
+    "version": "视频采用 2024年1月11日的预印本 https://arxiv.org/abs/2401.06121v1"
+  },
+  "wmdp": {
+    "keyword": "WMDP-分科能力评测",
+    "title": "The WMDP Benchmark: Measuring and Reducing Malicious Use with Unlearning",
+    "authors": "Nathaniel Li、Alexander Pan、Anjali Gopal 等",
+    "venue": "ICML 2024（第 41 届国际机器学习大会）",
+    "published": "2024年7月",
+    "source": "Proceedings of Machine Learning Research，第 235 卷，第 28525–28550 页",
+    "url": "https://proceedings.mlr.press/v235/li24bc.html"
+  },
+  "muse": {
+    "keyword": "MUSE-机器遗忘六维评测",
+    "title": "MUSE: Machine Unlearning Six-Way Evaluation for Language Models",
+    "authors": "Weijia Shi、Jaechan Lee、Yangsibo Huang 等",
+    "venue": "ICLR 2025（第 13 届国际学习表征会议）",
+    "published": "2025年4月",
+    "source": "ICLR 2025 正式会议论文集",
+    "url": "https://proceedings.iclr.cc/paper_files/paper/2025/hash/4556f5398bd2c61bd7500e306b4e560a-Abstract-Conference.html",
+    "version": "视频采用 2024年7月14日的预印本 https://arxiv.org/abs/2407.06460v2"
+  },
+  "openunlearning": {
+    "keyword": "OpenUnlearning-遗忘指标评测",
+    "title": "OpenUnlearning: Accelerating LLM Unlearning via Unified Benchmarking of Methods and Metrics",
+    "authors": "Vineeth Dorna、Anmol Mekala、Wenlong Zhao 等",
+    "venue": "NeurIPS 2025（第 39 届神经信息处理系统大会，数据集与基准赛道）",
+    "published": "2025年12月",
+    "source": "Advances in Neural Information Processing Systems，第 38 卷，DOI 10.52202/085713-1458",
+    "url": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/3e4a38f228427ab819ba7899003a44b1-Abstract-Datasets_and_Benchmarks_Track.html"
+  },
+  "unlearning": {
+    "keyword": "UnlearningIsntDeletion-机器遗忘的可逆性",
+    "title": "Unlearning Isn’t Deletion: Investigating Reversibility of Machine Unlearning in LLMs",
+    "authors": "Xiaoyu Xu、Xiang Yue、Yang Liu、Qingqing Ye、Huadi Zheng、Peizhao Hu、Minxin Du、Haibo Hu",
+    "venue": "ICML 2026（第 43 届国际机器学习大会）",
+    "published": "2026年7月",
+    "source": "Proceedings of Machine Learning Research，第 306 卷，第 142657–142704 页",
+    "url": "https://proceedings.mlr.press/v306/xu26cd.html"
+  },
+  "jensun": {
+    "keyword": "JensUn-换问法测遗忘",
+    "title": "Unlearning That Lasts: Utility-Preserving, Robust, and Almost Irreversible Forgetting in LLMs",
+    "authors": "Naman Deep Singh、Maximilian Müller、Amit Peleg、Francesco Croce、Matthias Hein",
+    "venue": "NeurIPS 2026",
+    "published": "2026年12月",
+    "source": "第 40 届神经信息处理系统大会（论文首页标注）",
+    "url": "https://arxiv.org/abs/2509.02820v2",
+    "version": "预印本首发于2025年9月，采用2026年11月修订的 v2。"
+  },
+  "uds": {
+    "keyword": "UDS-模型遗忘深度",
+    "title": "Measuring the Depth of LLM Unlearning via Activation Patching",
+    "authors": "Jaeung Lee、Dohyun Kim、Jaemin Jo",
+    "venue": "EMNLP 2026",
+    "published": "2026年10月",
+    "source": "ACL Anthology，EMNLP 2026 主会论文集，第 400–418 页，DOI 10.18653/2026.emnlp-main.18",
+    "url": "https://aclanthology.org/2026.emnlp-main.18/"
+  },
+  "npo": {
+    "keyword": "NPO-遗忘与能力崩塌",
+    "title": "Negative Preference Optimization: From Catastrophic Collapse to Effective Unlearning",
+    "authors": "Ruiqi Zhang、Licong Lin、Yu Bai、Song Mei",
+    "venue": "COLM 2024",
+    "published": "2024年10月",
+    "source": "Conference on Language Modeling 2024，OpenReview",
+    "url": "https://openreview.net/forum?id=MXLBXjQkmb",
+    "version": "图表据 arXiv:2404.05868v2 重绘，预印本首发于 2024 年 4 月。"
+  },
+  "simnpo": {
+    "keyword": "SimNPO-短答案遗忘",
+    "title": "Simplicity Prevails: Rethinking Negative Preference Optimization for LLM Unlearning",
+    "authors": "Chongyu Fan、Jiancheng Liu、Licong Lin、Jinghan Jia、Ruiqi Zhang、Song Mei、Sijia Liu",
+    "venue": "NeurIPS 2025",
+    "published": "2025年12月",
+    "source": "Advances in Neural Information Processing Systems，第 38 卷，DOI 10.52202/085713-0058",
+    "url": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/02443e4e008231e0af0855f3cc70ed17-Abstract-Conference.html"
+  },
+  "altpo": {
+    "keyword": "AltPO-替代答案遗忘",
+    "title": "Alternate Preference Optimization for Unlearning Factual Knowledge in Large Language Models",
+    "authors": "Anmol Mekala、Vineeth Dorna、Shreya Dubey、Abhishek Lalwani、David Koleczek、Mukund Rungta、Sadid Hasan、Elita Lobo",
+    "venue": "COLING 2025",
+    "published": "2025年1月",
+    "source": "ACL Anthology，第 31 届国际计算语言学会议论文集，第 3732–3752 页",
+    "url": "https://aclanthology.org/2025.coling-main.252/"
+  }
+}

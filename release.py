@@ -3,12 +3,61 @@ from pathlib import Path
 import argparse
 import json
 import shutil
+import re
+from urllib.parse import urlsplit
 import cv2
 from datetime import date
 from itertools import count
 from tempfile import TemporaryDirectory
 from covers import export_pair, brief_for, inspect_cover, selected_cover
 from public_check import check_public, check_media
+
+PAPERS = Path(__file__).resolve().parent / 'examples' / 'publications.json'
+
+
+def publication(copy, required=False):
+    """Look up the same paper for original, bilingual and Mandarin staging files."""
+    key = copy.stem.removesuffix('-publish').casefold()
+    catalog = json.loads(PAPERS.read_text('utf-8-sig'))
+    if key not in catalog:
+        if required or copy.resolve().is_relative_to(PAPERS.parent):
+            raise ValueError(f'请先在 {PAPERS.name} 补全 {key} 的论文出处')
+        return None  # Legacy standalone exports may lack a catalog entry.
+    entry = catalog[key]
+    for field in ('keyword', 'title', 'authors', 'venue', 'published', 'source', 'url'):
+        value = entry.get(field)
+        if not isinstance(value, str) or not value.strip() or len(value.splitlines()) != 1:
+            raise ValueError(f'{key} 缺少有效的 {field}')
+    if not re.fullmatch(r'[\w-]+', entry['keyword']) or not entry['keyword'].strip('-_'):
+        raise ValueError(f'{key} 目录关键词无效')
+    url = urlsplit(entry['url'])
+    if url.scheme != 'https' or not url.hostname or any(c.isspace() for c in entry['url']):
+        raise ValueError(f'{key} 缺少论文原文链接')
+    check_public(*entry.values())
+    return entry
+
+
+def publication_copy(meta, paper):
+    text = short_copy(meta)
+    if paper is None:
+        return text
+    lines = [
+        '【论文出处】',
+        f"论文题目　{paper['title']}",
+        f"论文作者　{paper['authors']}",
+        f"发表会议　{paper['venue']}",
+        f"发表时间　{paper['published']}（按会议举办年月）",
+        f"收录来源　{paper['source']}",
+        f"论文原文　{paper['url']}",
+    ]
+    if paper.get('version'):
+        lines.append('版本说明　' + paper['version'])
+    block = '\n'.join(lines)
+    check_public(block)
+    if 'zh' in meta:
+        return text + '\n' + block + '\n'
+    title, body, tags = text.splitlines()
+    return f'{title}\n\n{body}\n\n{block}\n\n{tags}\n'
 
 def short_copy(meta):
     if 'zh' in meta or 'en' in meta:
@@ -31,7 +80,7 @@ def copy_block(meta, english=False):
     return '\n'.join((title, body, ' '.join('#'+x for x in tags)))+'\n'
 
 def preflight_release(copy, folder=None, candidate=None):
-    text = short_copy(json.loads(copy.read_text('utf-8-sig')))
+    text = publication_copy(json.loads(copy.read_text('utf-8-sig')), publication(copy))
     cover = selected_cover(copy, candidate)
     if folder is not None:
         dest, post = folder/'cover.png', folder/'publish.txt'
@@ -59,8 +108,9 @@ def deliver(video, cover, copy):
     return out
 
 
-def package(video, cover, copy, *, root=Path('outputs')):
-    text = short_copy(json.loads(copy.read_text('utf-8-sig')))
+def package(video, cover, copy, *, root=Path('outputs'), delivery_date=None):
+    paper = publication(copy)
+    text = publication_copy(json.loads(copy.read_text('utf-8-sig')), paper)
     check_media(video)
     if copy.name.endswith('-publish.json') and brief_for(copy).exists():
         selected_cover(copy, cover)
@@ -82,7 +132,8 @@ def package(video, cover, copy, *, root=Path('outputs')):
     if not episode.strip():
         raise ValueError('Missing episode name')
     root.mkdir(parents=True, exist_ok=True)
-    base = f'{episode}-{date.today():%Y%m%d}'
+    keyword = paper['keyword'] if paper else episode
+    base = f'{delivery_date or date.today():%Y%m%d}-{keyword}'
     with TemporaryDirectory(prefix='.pack-', dir=root) as tmp:
         stage = Path(tmp)/'ready'
         stage.mkdir()
