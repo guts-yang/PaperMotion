@@ -18,6 +18,19 @@ class LocalVoiceTests(unittest.TestCase):
         self.assertAlmostEqual(len(fast)/24000, 2/CLONE_SPEED, delta=.04)
         self.assertAlmostEqual(np.argmax(abs(np.fft.rfft(fast)))*24000/len(fast),330,delta=2)
 
+    def test_pause_cleanup_respects_punctuation(self):
+        import numpy as np
+        from v2.mandarin import smooth_pauses
+        x=np.repeat([.2,.008,.2],[12000,12000,12000])
+        events=[('上',0,.5),('下',1,.5)]
+        durations=[]
+        for text in ['上下','上，下','上。下']:
+            pcm,mask=smooth_pauses(x,text,events)
+            durations.append(mask.sum()/24000)
+            self.assertTrue(np.all(mask[:12000]) and np.all(mask[-12000:]))
+            self.assertEqual(len(pcm),len(mask))
+        np.testing.assert_allclose(durations,[1.11,1.20,1.30])
+
     def test_timing(self):
         result = SimpleNamespace(tokens=['试','音','。'], timestamps=[.1,.5,.9])
         marks = align('试录音。', result, 1)

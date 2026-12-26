@@ -10,9 +10,9 @@
 
 目录日期为交付日。发布稿按 [论文信息表](examples/publications.json) 写入论文原题、作者、会议、发表年月、收录信息和原文链接。每期输出到 `outputs/YYYYMMDD-论文简称-中文关键词/`，只含完整 MP4、中文 publish.txt、cover-4x3.png 和 cover-16x9.png。[双比例封面](v2/README.md#封面选题与复核)取自成片第 3 秒的宇宙片头。视频仍为 1920×1080。
 
-后续论文新片含片头共 2–5 分钟，保持当前语速。先讲架构图，在对应模块拆解核心公式，逐一解释变量和各项的实际含义，用同一案例演示变化，再回到全图。存量视频和已批稿不迁移。
+后续论文新片含片头共 2–5 分钟，保持当前语速。开场先讲问题、挑战与解法。主体优先机制图或架构图，其次算法设计表或伪代码，再次自绘案例。核心公式嵌入对应步骤，用动态算例讲清改变了什么、为什么可能起效。最后解释实验对照，独立总结答案、证据和边界。存量视频和已批稿不迁移。
 
-新论文优先[沿原文架构图或机制图讲解](v2/README.md#原图讲解优先)。先讲清各模块和连接，回到全图，再补图外创新。无适用图沿用案例结构。
+新论文优先[沿原文架构图或机制图讲解](v2/README.md#原图讲解优先)。先讲清各模块和连接，回到全图，再补图外创新。无适用图优先算法表和伪代码。
 
 先读 [V2 使用说明](v2/README.md) 与 [Agent 交接规则](AGENTS.md)。从 [TOFU 审稿本](examples/TOFU-v2-review.md) 和 [发布稿示例](examples/tofu-publish.json) 开始。先审脚本，再做开场和论文特写，质检后合成。已有原片只需 review 或 package。
 
@@ -53,3 +53,5 @@ python -m unittest -v
 详见 [制作规范](AGENTS.md)、[风格观察](docs/STYLE.md)、[审稿记录](domains/llm-unlearning/TOFU.md)、[验收记录](docs/REPORT.md)。
 
 新片在 examples/openings.json 维护论文简称、中文短题和关键词。预览和交付自动导出片头封面，见[封面选题与复核](v2/README.md#封面选题与复核)。
+
+新片按 docs/STORY.md 编排与验收，已交付实例见 examples/bilingual/adu.md 和 examples/bilingual/adu-diagram.json。

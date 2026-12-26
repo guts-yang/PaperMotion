@@ -1,0 +1,119 @@
+{
+ "mode": "diagram",
+ "figures": [
+  {
+   "figure": "图三",
+   "source": "arXiv:2608.23020v1 p.3",
+   "parts": {
+    "预备位置": "预备位置",
+    "敏感锚点": "敏感锚点",
+    "路径筛选": "路径筛选",
+    "训练": "训练"
+   }
+  }
+ ],
+ "overview": "Figure 3 follows retrieval from a cue to an earlier name.",
+ "walk": [
+  {
+   "covers": [
+    "预备位置"
+   ],
+   "input": "续写前缀",
+   "operation": "检测回看距离变化",
+   "output": "预备位置",
+   "action": "高亮预备位置",
+   "quote": "After “was born in”, we expect a place."
+  },
+  {
+   "covers": [
+    "敏感锚点"
+   ],
+   "input": "敏感候选",
+   "operation": "统计持续关注",
+   "output": "锚点",
+   "action": "高亮敏感锚点",
+   "quote": "Later positions keep looking back at the name."
+  },
+  {
+   "covers": [
+    "路径筛选"
+   ],
+   "input": "位置与锚点",
+   "operation": "筛选全局连接",
+   "output": "固定索引",
+   "action": "高亮路径筛选",
+   "quote": "Fix the selected edges and train their attention weights."
+  },
+  {
+   "covers": [
+    "训练"
+   ],
+   "input": "固定索引",
+   "operation": "计算均值",
+   "output": "路径损失",
+   "action": "高亮训练",
+   "quote": "Each edge specifies a layer, a head, a query and an anchor."
+  }
+ ],
+ "recap": "In Figure 3, only attention projection adapters are trained.",
+ "extras": [
+  {
+   "source": "p.7 Table 5",
+   "quote": "Does the path matter? The authors tested it on WMDP."
+  }
+ ],
+ "formulas": [
+  {
+   "module": "训练",
+   "source": "p.4 Eq.9",
+   "expression": "PMθ(x)=Σ Aθ,e(x)/Nx, Lf=E PMθ",
+   "variables": {
+    "x": "一条样本",
+    "A": "注意力权重",
+    "N": "路径数",
+    "e": "选中路径"
+   },
+   "terms": {
+    "Σ": "相加",
+    "E": "对遗忘集取平均"
+   },
+   "example": "假设权重是零点六和零点二",
+   "action": "高亮求和、分母与期望",
+   "effect": "回看人名的力度变小了",
+   "visual": "同尺两柱 0.6、0.2，第一根缩到 0.2，均值线从 0.4 移至 0.2。标注教学假设。"
+  },
+  {
+   "module": "训练",
+   "source": "p.4 Eq.10",
+   "expression": "αLf+(1−α)(Llm+Lloc)",
+   "variables": {
+    "α": "阿尔法控制两边的分量",
+    "Lf": "遗忘损失",
+    "Llm": "保留集上的预测",
+    "Lloc": "保护局部注意力"
+   },
+   "terms": {
+    "1−α": "两项保护的和乘零点七"
+   },
+   "example": "取零点三时",
+   "action": "分色标注三项",
+   "effect": "训练越偏向削弱目标路径",
+   "visual": "滑块从 0.3 右移，两个系数条同步反向变化。标明是系数，不是准确率。"
+  }
+ ],
+ "story": {
+  "methodSource": "figure",
+  "problem": "忘掉她的出生地",
+  "challenge": "两道题的答案都是伦敦",
+  "solution": "削弱模型顺着人名找回出生地的那条联系",
+  "mechanism": "沿着箭头找两处位置",
+  "source": "arXiv:2608.23020v1 p.7 Table 5, Llama3.1-8B-Instruct, WMDP Avg.",
+  "comparison": "另一组随机换同样多条",
+  "result": "百分之四十七点二三",
+  "interpretation": "承担了部分检索工作",
+  "answer": "同时还能答对首都",
+  "evidence": "回升了将近二十个百分点",
+  "limit": "不代表其他路也消失了",
+  "followup": "模型还能猜出出生地吗"
+ }
+}

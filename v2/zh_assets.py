@@ -7,7 +7,10 @@ def pages(name):
     cache=ROOT/name
     spec=read(P('examples/openings.json'))[name]
     save(cache/'intro.json',dict(spec,frames=LENGTH))
-    doc=pdf.open('inputs/'+spec['title']+'.pdf')
+    doc=pdf.open('inputs/'+spec.get('paper',spec['title'])+'.pdf')
+    if name=='adu':
+        for n,pn,rect in [(3,3,(52,52,560,284)),(9,4,(317,259,567,293)),(10,4,(356,361,521,380)),(5,7,(53,51,295,146))]:
+            doc[pn-1].get_pixmap(matrix=pdf.Matrix(7,7),clip=rect).save(cache/f'figure{n}.png')
     page=doc[0]
     if name=='exact':
         for n,rect in [(3,(84,82,403,229)),(1,(206,407,280,424)),(2,(147,599,339,618))]:

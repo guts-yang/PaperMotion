@@ -41,12 +41,15 @@ def publication_copy(meta, paper):
     text = short_copy(meta)
     if paper is None:
         return text
+    labels = {'journal': ('发表期刊', '发表时间'), 'preprint': ('预印本平台', '提交时间')}
+    venue_label, date_label = labels.get(paper.get('kind'), ('发表会议', '发表时间'))
+    note = '（按会议举办年月）' if venue_label == '发表会议' else ''
     lines = [
         '【论文出处】',
         f"论文题目　{paper['title']}",
         f"论文作者　{paper['authors']}",
-        f"发表期刊　{paper['venue']}" if paper.get('kind') == 'journal' else f"发表会议　{paper['venue']}",
-        f"发表时间　{paper['published']}" if paper.get('kind') == 'journal' else f"发表时间　{paper['published']}（按会议举办年月）",
+        f"{venue_label}　{paper['venue']}",
+        f"{date_label}　{paper['published']}{note}",
         f"收录来源　{paper['source']}",
         f"论文原文　{paper['url']}",
     ]

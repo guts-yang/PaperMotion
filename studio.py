@@ -109,14 +109,16 @@ def main():
     if args.audio and not args.paper:
         parser.error('--audio requires --paper')
     if args.stage=='diagram':
-        from v2.diagram import ARCHIVE, check_diagram
+        from v2.diagram import check_episode, check_diagram
         if not args.plan or not args.script:
             parser.error('diagram requires --plan and --script')
         try:
             plan=json.loads(args.plan.read_text('utf-8-sig'))
             script=args.script.read_text('utf-8-sig')
-            archived=args.script.stem in ARCHIVE and args.script.resolve()==(Path('examples/bilingual')/args.script.name).resolve()
-            print(check_diagram(plan,script,new=not archived))
+            if args.script.resolve()==Path('examples/diagram-demo.md').resolve():
+                print(check_diagram(plan,script,new=True))
+            else:
+                print(check_episode(plan,script))
         except (OSError,ValueError,TypeError,AttributeError) as exc:
             parser.error(str(exc))
         return
@@ -130,7 +132,7 @@ def main():
             parser.error('Use status, prepare, preview or render with --paper')
         if args.audio!='en':
             from v2.mandarin_build import produce
-            if args.stage in ('preview','render') and args.paper not in ('openunlearning','muse','unlearning','jensun','uds','npo','simnpo','altpo','rethink','origins','verify','digital','exact'):
+            if args.stage in ('preview','render') and not (P('v2/renderers')/(args.paper+'.mjs')).exists():
                 parser.error('Connect the custom Mandarin scene renderer for this paper first')
             try:
                 return produce(args.paper,args.stage,args.legacy_voices)

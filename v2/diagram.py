@@ -111,3 +111,60 @@ def check_diagram(plan, script, *, new=False):
         required(extra, 'source')
         locate(extra, 'quote')
     return f'图解顺序通过，覆盖 {len(seen)} 项，图外补充 {len(extras)} 项。仍需对照原图复核。' + formulas(elements)
+
+# New productions declare a `story` block in their plan; earlier productions keep their original contract.
+
+
+def check_episode(plan, script):
+    """Validate observable evidence in the script. Editorial quality still needs review."""
+    result = check_diagram(plan, script, new='story' in plan)
+    from v2.bilingual import read_script
+    scenes = read_script(script)
+    story = plan.get('story')
+    if story is None:
+        return result
+    if not isinstance(story, dict):
+        raise ValueError('story 应为对象，参照 docs/STORY.md')
+    if len(scenes) < 3 or any(role != 'Narrator' for sc in scenes for role, _, _ in sc):
+        raise ValueError('需要单人开场、主体和独立总结场')
+
+    def field(obj, key):
+        value = obj.get(key)
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f'缺少 {key}')
+        return value.strip()
+
+    def sequence(lines, obj, keys):
+        text = '\n'.join(lines)
+        pos = 0
+        for key in keys:
+            phrase = field(obj, key)
+            start = text.find(phrase, pos)
+            if start < 0:
+                raise ValueError(f'中文口播缺少或顺序错误 {key} → {phrase}')
+            pos = start + len(phrase)
+        return pos
+
+    kind = field(story, 'methodSource')
+    if kind not in ('figure', 'algorithm', 'case') or (kind == 'case') != (plan['mode'] == 'case'):
+        raise ValueError('methodSource 应与图解模式一致')
+    if kind != 'figure':
+        field(story, 'noFigure')
+    if kind == 'case':
+        field(story, 'noAlgorithm')
+    if 'formulas' not in plan:
+        raise ValueError('请登记 formulas，无适用公式时填空数组并说明 formulaReason')
+    sequence([z for _,_,z in scenes[0]], story, ('problem','challenge','solution'))
+    middle = [z for scene in scenes[1:-1] for _,_,z in scene]
+    end = sequence(middle, story, ('mechanism',))
+    offset = '\n'.join(middle)
+    for eq in plan['formulas']:
+        field(eq, 'visual')
+        end += sequence([offset[end:]], eq, ('example','effect'))
+    field(story, 'source')
+    sequence([offset[end:]], story, ('comparison','result','interpretation'))
+    keys = ['answer','evidence','limit']
+    if 'followup' in story:
+        keys.append('followup')
+    sequence([z for _,_,z in scenes[-1]], story, keys)
+    return result + ' 已核对中文开场、机制、公式示例、结果及独立总结的顺序。'

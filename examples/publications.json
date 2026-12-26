@@ -145,5 +145,16 @@
     "source": "ACM，第 56 卷第 1 期，第 1–36 页",
     "url": "https://opus.lib.uts.edu.au/handle/10453/176647",
     "version": "图 3 与公式（1）（2）取自公开稿第 6 页。https://arxiv.org/abs/2306.03558v1"
+  },
+  "adu": {
+    "title": "Unlearning Is Not Just Erasing: Temporal Decoupling via Generation Inequality",
+    "keyword": "ADU-注意力路径解耦",
+    "authors": "Xunlei Chen、Qirui Ye、Yuang Li、Yi Gong、Zhaokun Wang、Wenyi Li、Shiyao Guo、Jinyu Guo",
+    "venue": "arXiv",
+    "kind": "preprint",
+    "published": "2026年8月24日",
+    "source": "arXiv:2608.23020v1 [cs.CL]",
+    "url": "https://arxiv.org/abs/2608.23020v1",
+    "version": "图 3、式（9）（10）及表 5 按公开预印本讲解。"
   }
 }

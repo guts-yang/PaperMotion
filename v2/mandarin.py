@@ -8,7 +8,7 @@ from v2.voice import synthesize
 from v2.reference_voices import references, inspect_audio, jobs, load_take
 
 ROOT=P("cache/zh")
-CLONE_SPEED = 1.25
+CLONE_SPEED = 1.1
 def read(p):return json.loads(p.read_text('utf-8-sig'))
 def save(p,v):p.write_text(json.dumps(v,ensure_ascii=False,indent=1),'utf8')
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -23,6 +23,31 @@ def prompt(group):
     line=''.join(s+('' if s[-1] in '？！。' else '，' if i<len(strings)-1 else '。') for i,s in enumerate(strings))
     return group[0][0],line,strings
 
+def smooth_pauses(pcm,line,events):
+    """Keep punctuation breaths and compress long quiet runs without hard cuts."""
+    x=pcm.copy()
+    frames=x[:len(x)//240*240].reshape(-1,240)
+    rms=np.sqrt(np.mean(frames**2,axis=1))
+    quiet=rms<min(.022,.095*np.percentile(rms,90))
+    mask=np.ones(len(x),bool)
+    boundaries={len(norm(line[:m.start()])):m.group() for m in re.finditer('[，。？！、：；]',line)}
+    starts=np.array([t for _,t,_ in events])
+    for a,b in np.flatnonzero(np.diff(np.r_[False,quiet,False].astype(int))).reshape(-1,2):
+        idx=np.searchsorted(starts,(a+b)/200)
+        pos=sum(len(norm(w)) for w,_,_ in events[:idx])
+        mark=boundaries.get(pos,'')
+        keep=5 if a==0 else 13 if b==len(rms) else 30 if mark and mark in '。？！' else 20 if mark else 11
+        if b-a<=keep+3:
+            continue
+        left=(a+keep//2)*240
+        right=left+(b-a-keep)*240
+        fade=np.linspace(1,0,120)
+        x[left-120:left]*=fade
+        x[right:right+120]*=fade[::-1]
+        mask[left:right]=False
+    return x,mask
+
+
 async def voice(group, cache, take=None):
     reporter=group[0][0]=='Reporter'
     who='zh-CN-'+('Xiaoxiao' if reporter else 'Yunxi')+'Neural'
@@ -32,11 +57,14 @@ async def voice(group, cache, take=None):
     else:
         pcm,events=load_take(take)
     if norm(line)!=norm(''.join(x[0] for x in events)):raise ValueError((line,events))
-    vol=np.max(abs(pcm[:len(pcm)//240*240].reshape(-1,240)),axis=1)
-    mask=np.ones(len(pcm),bool)
-    for a,b in np.where(np.diff(np.r_[False,vol<.005,False].astype(int)))[0].reshape(-1,2):
-        keep=7 if a==0 else 10 if b==len(vol) else 23
-        if b-a>keep:mask[(a+keep//2)*240:(b-keep+keep//2)*240]=False
+    if take is not None and not reporter:
+        pcm,mask=smooth_pauses(pcm,line,events)
+    else:
+        vol=np.max(abs(pcm[:len(pcm)//240*240].reshape(-1,240)),axis=1)
+        mask=np.ones(len(pcm),bool)
+        for a,b in np.where(np.diff(np.r_[False,vol<.005,False].astype(int)))[0].reshape(-1,2):
+            keep=7 if a==0 else 10 if b==len(vol) else 23
+            if b-a>keep:mask[(a+keep//2)*240:(b-keep+keep//2)*240]=False
     times=np.cumsum(mask)/400
     x=pcm[mask]
     x=np.pad(x*.79/max(abs(x)),(0,(-len(x))%400+1200))
