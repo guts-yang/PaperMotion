@@ -1,3 +1,0 @@
-innovation: [新模型或架构, 新损失函数或目标函数, 新训练或推理技巧, 现有方法组合或改进]
-contribution: [基准, 方法, 分析]
-baselines: [Gradient Ascent, Gradient Difference, KL Minimization, Preference Optimization]

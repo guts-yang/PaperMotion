@@ -1,8 +1,0 @@
-{
- "script": "326a385195f0f72456956cf6a1d0b9f5e67fd84661a8cea886c316b8e385213d",
- "paper": "inputs/AltPO-COLING.pdf",
- "pdf": "523da37cc7833381be5d339ea86e0dcd5df0d037c5405f1d2eb2a83709ea6bf1",
- "instruction": "通过，直接配音并渲染成片",
- "voice": "Edge 晓晓、云希",
- "version": "01"
-}

@@ -3,15 +3,22 @@ from hashlib import file_digest
 import re
 import unicodedata
 
+
 def check_public(*fields):
     for field in fields:
-        text=unicodedata.normalize('NFKC',str(field)).casefold()
-        flat=re.sub(r'[^a-z0-9]', '', text)
-        if any(token in flat for token in ('papermotion','gutsyang','aivideooutputs')):
+        text = unicodedata.normalize('NFKC', str(field)).casefold()
+        flat = re.sub(r'[^a-z0-9]', '', text)
+        if any(token in flat for token in ('papermotion', 'gutsyang', 'aivideooutputs')):
             raise ValueError('Internal project, repository or account reference in public material')
-        # Do not mistake the end of an HTTPS scheme for a Windows drive.
         if re.search(r'(github\.com|git@github|file:///|[a-z]:[\\/])', re.sub(r'\bhttps?://', ' ', text)):
             raise ValueError('Repository URL or local path in public material')
+
+
+def check_media(path):
+    check_public(path.name)
+    with path.open('rb') as source:
+        if file_digest(source, 'sha256').hexdigest() in ARCHIVE:
+            raise ValueError('This old cut or cover contains a project mark. Use the clean release.')
 
 
 # Known superseded local cuts and cover. This is not OCR for arbitrary third-party files.
@@ -24,9 +31,3 @@ ARCHIVE = {
     'ee423962f2dd3dac444e322a7a75ce30cfd962b486316efb63d7cd8242f58465',
     '586f084f55465f281a3de03c389803c1c31d94cf130e8509923926872d610531'
 }
-
-def check_media(path):
-    check_public(path.name)
-    with path.open('rb') as source:
-        if file_digest(source,'sha256').hexdigest() in ARCHIVE:
-            raise ValueError('This old cut or cover contains a project mark. Use the clean release.')

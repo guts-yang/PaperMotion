@@ -9,17 +9,15 @@ import imageio_ffmpeg
 import numpy as np
 
 DIRECTORY = Path('inputs/voices')
-ROLES = {'Narrator': 'male', 'Reporter': 'female'}
+ROLES = {'Narrator': 'male'}
 FORMATS = {'.wav', '.m4a', '.flac', '.mp3', '.aac', '.ogg', '.opus'}
 
 
-def references(directory=DIRECTORY, *, solo=False):
+def references(directory=DIRECTORY):
     files = list(directory.glob('*'))
     refs = {}
     errors = []
     for role, name in ROLES.items():
-        if solo and role != "Narrator":
-            continue
         paths = [p for p in files if p.is_file() and p.stem == name and p.suffix.lower() in FORMATS]
         if len(paths) != 1:
             errors.append(f'{role} → {directory / name} 需要一份录音，找到 {len(paths)} 份')
@@ -28,10 +26,8 @@ def references(directory=DIRECTORY, *, solo=False):
         refs[role] = dict(path=path.as_posix(), sha256=hashlib.sha256(path.read_bytes()).hexdigest())
     if errors:
         raise ValueError('；'.join(errors))
-    if len({r['sha256'] for r in refs.values()}) != len(refs):
-        raise ValueError('两份参考录音内容相同，请检查男声与女声文件')
     manifest = directory / "profile.json"
-    if manifest.exists() and "Narrator" in refs:
+    if manifest.exists():
         profile = json.loads(manifest.read_text("utf-8-sig"))
         ref = refs["Narrator"]
         if (profile.get("status") != "approved" or profile.get("role") != "Narrator"
@@ -57,7 +53,7 @@ def jobs(cache, refs, groups):
     """Write the whole batch first so an offline model can process it in one pass."""
     requests = [dict(role=role, reference=refs[role], text=line, cues=cues)
                 for role, line, cues in groups]
-    local = set(refs) == {'Narrator'} and Path(refs['Narrator']['path']).with_name('profile.json').exists()
+    local = Path(refs['Narrator']['path']).with_name('profile.json').exists()
     if local:
         from v2.local_voice import prompt
         for request in requests:

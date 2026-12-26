@@ -12,11 +12,5 @@ dependencies = ["pymupdf","pillow","numpy","opencv-python-headless","imageio-ffm
 clone = ["sherpa-onnx==2.0.4"]
 studio = ["edge-tts==7.4.2"]
 
-[project.scripts]
-papermotion = "papermotion:main"
-
 [tool.setuptools]
 packages = ["papermotion"]
-
-[tool.setuptools.package-data]
-papermotion = ["voice.ps1"]

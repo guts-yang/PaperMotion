@@ -1,2 +1,4 @@
-"""Original JSON project engine and public media checks."""
-from .cli import main, load, save, digest, pdf
+"""Public-copy checks for PaperMotion deliverables."""
+from .public_check import check_public, check_media
+
+__all__ = ['check_public', 'check_media']

@@ -13,12 +13,12 @@ from v2.release import package,publication,publication_copy,clear_proofs
 from v2.covers import opening_pair
 from papermotion.public_check import check_public
 
-def produce(name,stage,legacy=False):
+def produce(name,stage,frames=False):
     sc=approved(name)
     cache=ROOT/name
     work=cache/'work'
     work.mkdir(parents=True,exist_ok=True)
-    src=read(P('examples/bilingual')/(name+'-publish.json'))['zh']
+    src=read(P('examples/bilingual')/(name+'-publish.json'))
     post=cache/(name+'-publish.json')
     text=publication_copy(src,publication(post,required=True))
     save(post,src)
@@ -31,10 +31,10 @@ def produce(name,stage,legacy=False):
         print(check_episode(read(plan_path),(base/f'{name}.md').read_text('utf-8-sig')))
     if stage=='prepare':
         from v2.mandarin import prepare,asyncio
-        asyncio.run(prepare(name,legacy))
+        asyncio.run(prepare(name))
     rows=read(cache/'timeline.json')
     from v2.mandarin import verify_voices
-    verify_voices(cache,rows,legacy)
+    verify_voices(cache,rows)
     offset=0
     for cues,r in zip(sc,rows,strict=True):
         assert [(z,e) for _,e,z in cues]==[(z,e) for _,z,e in r['subs']]
@@ -96,8 +96,8 @@ def produce(name,stage,legacy=False):
         stats=qa(tmp,Fraction(frames,60),[])
         tmp.replace(out)
         save(cache/(label+'-qa.json'),stats)
-        return out
-    proof={'muse':4,'unlearning':6,'openunlearning':11,'jensun':4,'uds':3,'npo':6,'simnpo':6,'altpo':3,'rethink':4,'origins':3,'verify':2,'digital':4,'exact':4,'adu':2}[name]
+        return out,stats
+    proof={'muse':4,'unlearning':6,'openunlearning':11,'jensun':4,'uds':3,'npo':6,'simnpo':6,'altpo':3,'rethink':4,'origins':3,'verify':2,'digital':4,'exact':4,'adu':2,'igd':4}[name]
     with ThreadPoolExecutor(3) as pool:
         list(pool.map(render,['intro',0,proof]))
         proofhash=signature([cache/'intro.mp4',cache/'0.mp4',cache/f'{proof}.mp4',cache/'master.wav'])
@@ -111,8 +111,10 @@ def produce(name,stage,legacy=False):
             return
         list(pool.map(render,range(len(rows))))
     title=intro['title']
-    video=mux(title,['intro',*range(len(rows))])
-    out=package(video,None,post)
+    video,stats=mux(title,['intro',*range(len(rows))])
+    if frames and not stats.get('snapshots'):
+        qa(video,Fraction(offset+LENGTH,60),[],frames=True)
+    out=package(video,post)
     assert (out/'publish.txt').read_text('utf8')==text
     assert digest(out/video.name)==digest(video)
     save(cache/'delivery.json',dict(folder=str(out),video=video.name,sha256=digest(video),frames=offset+LENGTH,

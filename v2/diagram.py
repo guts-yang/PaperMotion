@@ -1,12 +1,9 @@
-"""Check a paper figure inventory against actual V2 narration before review."""
+"""Check a paper figure inventory against actual narration before review."""
 import re
 
 
-ARCHIVE = frozenset('muse unlearning openunlearning jensun uds npo simnpo altpo'.split())
-
-
 def check_duration(frames):
-    if not 120*60 <= frames <= 300*60:
+    if not 120 * 60 <= frames <= 300 * 60:
         raise ValueError(f'含片头 {frames/60:.2f} 秒，目标 120–300 秒。保持语速，调整讲稿后重新审阅。')
 
 
@@ -25,12 +22,11 @@ def check_diagram(plan, script, *, new=False):
             raise ValueError('请登记核心公式 formulas，无适用公式时填空数组并说明原因')
         if not items:
             return ' 无适用公式：' + required(plan, 'formulaReason')
-        # Only spoken Chinese counts, never the English line or action notes.
-        if re.search(r'^\*\*(Reporter|Narrator)\*\*', script, re.M):
+        if re.search(r'^\*\*Narrator\*\*', script, re.M):
             from v2.bilingual import read_script
             zh = '\n'.join(z for scene in read_script(script) for _, _, z in scene)
         else:
-            zh = '\n'.join(re.findall(r'^\*\*(?:记者|旁白)\*\*[ \t　]+(.+)$', script, re.M))
+            zh = '\n'.join(re.findall(r'^\*\*旁白\*\*[ \t　]+(.+)$', script, re.M))
         for eq in items:
             target = required(eq, 'module')
             if parts and target not in parts:
@@ -81,7 +77,7 @@ def check_diagram(plan, script, *, new=False):
         pos = speech.find(phrase)
         if pos < 0:
             raise ValueError(f'口播中找不到「{phrase}」')
-        if speech.find(phrase, pos+1) >= 0:
+        if speech.find(phrase, pos + 1) >= 0:
             raise ValueError(f'请选更完整的唯一口播短语「{phrase}」')
         if pos < cursor:
             raise ValueError(f'口播顺序有误「{phrase}」')
@@ -112,8 +108,6 @@ def check_diagram(plan, script, *, new=False):
         locate(extra, 'quote')
     return f'图解顺序通过，覆盖 {len(seen)} 项，图外补充 {len(extras)} 项。仍需对照原图复核。' + formulas(elements)
 
-# New productions declare a `story` block in their plan; earlier productions keep their original contract.
-
 
 def check_episode(plan, script):
     """Validate observable evidence in the script. Editorial quality still needs review."""
@@ -125,8 +119,8 @@ def check_episode(plan, script):
         return result
     if not isinstance(story, dict):
         raise ValueError('story 应为对象，参照 docs/STORY.md')
-    if len(scenes) < 3 or any(role != 'Narrator' for sc in scenes for role, _, _ in sc):
-        raise ValueError('需要单人开场、主体和独立总结场')
+    if len(scenes) < 3:
+        raise ValueError('需要开场、主体和独立总结场')
 
     def field(obj, key):
         value = obj.get(key)
@@ -154,17 +148,17 @@ def check_episode(plan, script):
         field(story, 'noAlgorithm')
     if 'formulas' not in plan:
         raise ValueError('请登记 formulas，无适用公式时填空数组并说明 formulaReason')
-    sequence([z for _,_,z in scenes[0]], story, ('problem','challenge','solution'))
-    middle = [z for scene in scenes[1:-1] for _,_,z in scene]
+    sequence([z for _, _, z in scenes[0]], story, ('problem', 'challenge', 'solution'))
+    middle = [z for scene in scenes[1:-1] for _, _, z in scene]
     end = sequence(middle, story, ('mechanism',))
     offset = '\n'.join(middle)
     for eq in plan['formulas']:
         field(eq, 'visual')
-        end += sequence([offset[end:]], eq, ('example','effect'))
+        end += sequence([offset[end:]], eq, ('example', 'effect'))
     field(story, 'source')
-    sequence([offset[end:]], story, ('comparison','result','interpretation'))
-    keys = ['answer','evidence','limit']
+    sequence([offset[end:]], story, ('comparison', 'result', 'interpretation'))
+    keys = ['answer', 'evidence', 'limit']
     if 'followup' in story:
         keys.append('followup')
-    sequence([z for _,_,z in scenes[-1]], story, keys)
+    sequence([z for _, _, z in scenes[-1]], story, keys)
     return result + ' 已核对中文开场、机制、公式示例、结果及独立总结的顺序。'

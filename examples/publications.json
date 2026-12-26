@@ -156,5 +156,16 @@
     "source": "arXiv:2608.23020v1 [cs.CL]",
     "url": "https://arxiv.org/abs/2608.23020v1",
     "version": "图 3、式（9）（10）及表 5 按公开预印本讲解。"
+  },
+  "igd": {
+    "title": "Recovering Unlearned Information in LLMs via Inter-Layer Guidance Decoding",
+    "keyword": "IGD-层间引导解码",
+    "authors": "Wenxuan Li、Jialei Fan、Geng Hong、Zhenxing Qian、Xiaoyu You、Yun Xiong、Mi Zhang、Min Yang",
+    "venue": "KDD 2027",
+    "kind": "conference",
+    "published": "2027年8月",
+    "source": "Proceedings of the 33rd ACM SIGKDD Conference on Knowledge Discovery and Data Mining V.1 (KDD '27)，ACM，DOI 10.1145/3862868.3871172",
+    "url": "https://doi.org/10.1145/3862868.3871172",
+    "version": "按 arXiv:2612.30611v1（2026-12-18）公开稿讲解；图 2、图 4、式（3）（5）及表 3 取自该版本。"
   }
 }

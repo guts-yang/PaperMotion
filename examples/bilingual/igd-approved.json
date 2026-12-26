@@ -1,0 +1,7 @@
+{
+ "script": "c6f3318a5813c2ec28d6df8fbccaa6b9fdedc2bb1b09e55258819935303fbdef",
+ "pdf": "6b419c7b1af8a201a4214490898ee4ddec00f71e9bbec029d35dc2e02b8de95e",
+ "paper": "inputs/IGD.pdf",
+ "voice": "Local ZipVoice 1.1x",
+ "instruction": "开始渲染 IGD 视频；按当前讲稿版本锁稿并进入本地制作"
+}

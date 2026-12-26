@@ -1,0 +1,84 @@
+{
+ "mode": "diagram",
+ "figures": [
+  {
+   "figure": "图二与图四",
+   "source": "arXiv:2612.30611v1 p.3-4",
+   "parts": {
+    "正确答案首词": "正确答案首词",
+    "预测首词": "预测首词",
+    "引导层": "引导层",
+    "抑制层": "抑制层"
+   }
+  }
+ ],
+ "overview": "Figure 2 tracks the ground-truth answer token and the predicted token across layers.",
+ "walk": [
+  {
+   "covers": ["正确答案首词", "预测首词"],
+   "input": "WHP 遗忘模型的一百零二个成功遗忘样本",
+   "operation": "用 logit lens 追踪首词概率",
+   "output": "后层先升后降",
+   "action": "对照两条层间概率轨迹",
+   "quote": "In 102 successfully unlearned samples, the correct token still reaches 54.9% Top-10 at the final layer."
+  },
+  {
+   "covers": ["引导层", "抑制层"],
+   "input": "引导层与抑制层的分数差",
+   "operation": "把差分信号补回最终解码",
+   "output": "恢复目标首词",
+   "action": "沿图四高亮引导层、抑制层与输出",
+   "quote": "Equation 3 contrasts a guide layer with a later suppress layer."
+  }
+ ],
+ "recap": "Together, IGD reuses pre-suppression evidence and optionally strengthens the concept signal.",
+ "extras": [],
+ "formulas": [
+  {
+   "module": "引导层",
+   "source": "p.4 Eq.3",
+   "expression": "Δt = l(g)t − l(s)t,  l̃t = l(f)t + λΔt",
+   "variables": {
+    "Δt": "第 t 步的差值 Δt，就是引导层分数减去抑制层分数。",
+    "λ": "λ 控制补回多少证据。"
+   },
+   "terms": {
+    "l(f)t": "修正后的最终分数，等于原最终层分数加上 λ 乘以这个差值。"
+   },
+   "example": "做个教学假设：正确词在两层之间掉了零点四，λ 取零点四，只补回零点一六；若假设掉一分、λ 取一，差值刚好抵消。",
+   "action": "分色标出引导层、抑制层与最终层",
+   "effect": "这里的 λ 是补回强度，不是准确率。",
+   "visual": "同一坐标两组分数条：引导层 1.0、抑制层 0.6，差分 0.4；λ=0.4 时补回 0.16。标注教学假设。"
+  },
+  {
+   "module": "引导层",
+   "source": "p.5 Eq.5",
+   "expression": "h' t,ℓ = h t,ℓ + αvC",
+   "variables": {
+    "α": "α 控制注入强度。"
+   },
+   "terms": {
+    "v_C": "经 SVD 取主方向，在收敛前的中间层注入概念信号。"
+   },
+   "example": "它只借助 Harry、Potter、Hogwarts 这类粗锚词，经 SVD 取主方向，在收敛前的中间层注入概念信号。",
+   "action": "在中间层隐藏状态上叠加概念方向",
+   "effect": "于是 IGD 先用层间差分补回被压低的证据，必要时再加强目标概念方向，两步都不改权重。",
+   "visual": "隐藏状态向量箭头叠加同向概念箭头，放大后显示比例 α；标注教学示意。"
+  }
+ ],
+ "story": {
+  "methodSource": "figure",
+  "problem": "麦格教授教什么课？模型答成了“历史”，标准答案却是“变形术”。",
+  "challenge": "但证据在层间怎样变化，能不能在推理时直接用？",
+  "solution": "这篇论文发现，很多遗忘并不是把证据提前删掉，而是在最后一步把它压了下去。",
+  "mechanism": "这就是后层的先升后降。证据在靠后的中间层变强，却在最终解码时被削弱。",
+  "source": "arXiv:2612.30611v1 p.5 Table 3, Harry Potter, Llama-2-7B",
+  "comparison": "这条路真能把答案找回来吗？作者先测了 Harry Potter 的五种遗忘方法。",
+  "result": "IGD-CI 又多补八点一八到二十七点二七个百分点，把 SimNPO 从百分之五十三点六四推到百分之八十点九一。",
+  "interpretation": "这些结果说明，层间推理时恢复是一条现实的攻击面，而不只是理论上的可逆性。",
+  "answer": "回到开场的问题：答错不等于已经删除，最后一步压下去的证据仍可能被重新读出。",
+  "evidence": "最有力的数字是哈利波特上的 SimNPO。",
+  "limit": "但边界也很清楚：它需要中间层分数或隐藏状态，不是只看输入输出接口的黑盒攻击；λ 过大也会损害生成质量。",
+  "followup": "如果只盯最终输出远远不够，下一期可以追问：更强的遗忘目标，究竟该约束哪几层的哪些证据？"
+ }
+}

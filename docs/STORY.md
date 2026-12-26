@@ -1,6 +1,4 @@
-# 论文短视频编导与审片
-
-用一个具体问题贯穿全片。以下按约三分钟安排，复杂论文在两至五分钟内调整。保留单人克隆男声、1.1 倍语速和双语字幕。先听一遍纯口播，再看画面。旧片保留原稿。
+用一个具体问题贯穿全片。以下按约三分钟安排，复杂论文在两至五分钟内调整。保留单人克隆男声、1.1 倍语速和双语字幕。先听一遍纯口播，再看画面。
 
 ## 五段讲解
 
@@ -31,6 +29,6 @@
 
 story.methodSource 用 figure、algorithm 或 case。算法模式沿用 mode=diagram，在 figures 中列出算法号、页码、行号，并填写 noFigure。自绘案例模式用 mode=case，填写 noFigure 和 noAlgorithm。两项原因均写在 story 内。无适用公式填空数组和 formulaReason。
 
-story 内的中文片段须逐字出现在相应口播中。首场按 problem、challenge、solution 排列。主体先定位 mechanism，每条公式填写 visual 和口播中依次出现的 example、effect。最后标注 source，按 comparison、result、interpretation 解释证据。末场单独定位 answer、evidence、limit，可选 followup。原有英文分镜定位仍需与口播对应。
+story 内的中文片段须逐字出现在相应口播中。首场按 problem、challenge、solution 排列。主体先定位 mechanism，每条公式填写 visual 和口播中依次出现的 example、effect。最后标注 source，按 comparison、result、interpretation 解释证据。末场单独定位 answer、evidence、limit，可选 followup。
 
 程序只核对结构、定位及顺序。审稿时把开头单独放给不了解论文的人听，确认能复述问题和方案。静音看公式能否直观看出变量变化。核对图表、指标方向、出处和结论范围。结尾不看图也应听得懂。若提出续作问题，先核查论文是否已做同类实验，把未验证的猜想明确说成问题。
