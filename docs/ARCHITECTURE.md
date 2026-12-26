@@ -27,7 +27,7 @@
 | cache/qa/ | 维护和回归测试日志 | 不写入交付目录 |
 | outputs/ | 按交付日期与论文分目录的成品 | 每期保留 MP4、发布稿和两张封面，同日重做追加序号 |
 
-正式男声参考通过本地 profile.json 中的文件名、角色、确认状态和 SHA-256 校验。替换参考前复核新音频并重新登记。整理稿省略重复起音，切片时按实际读音对齐。当前保留文件式合成接口，尚未绑定本地合成模型。
+正式男声参考通过本地 profile.json 中的文件名、角色、确认状态和 SHA-256 校验。替换参考前复核新音频并重新登记。整理稿省略重复起音，切片时按实际读音对齐。单人模式使用本地 ZipVoice 和 SenseVoice，见[部署和试音](../v2/README.md#正式男声与本地合成)。
 
 ## 维护检查
 
@@ -45,4 +45,4 @@
 
 ## 迁移对照
 
-根目录工具移至 tools/，测试移至 tests/，风格、任务与验收记录移至 docs/。原 papermotion.py 移至 papermotion/cli.py。制作模块移至 v2/，单篇历史构建脚本移至 v2/legacy/。原 v2/论文ID.mjs 移至 v2/renderers/。公共 Canvas 模块和 Node 锁文件保留在 v2/。切换工作区后运行 python -m pip install -e ".[studio]" 更新可编辑安装。
+根目录工具移至 tools/，测试移至 tests/，风格、任务与验收记录移至 docs/。原 papermotion.py 移至 papermotion/cli.py。制作模块移至 v2/，单篇历史构建脚本移至 v2/legacy/。原 v2/论文ID.mjs 移至 v2/renderers/。公共 Canvas 模块和 Node 锁文件保留在 v2/。切换工作区后运行 python -m pip install -e ".[studio,clone]" 更新可编辑安装。

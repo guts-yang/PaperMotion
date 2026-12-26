@@ -35,7 +35,26 @@ MUSE 使用 --paper muse。单人新片只写 **Narrator**。默认复用本人�
 
 ### 参考录音
 
-在本地打开 inputs/voices/review.html 核对原声与讲稿。执行 python studio.py voices。按实际读法转写并选取无重读、底噪低的自然段。用未录过的句子试合成，例如“把阈值从零点三调到零点七，漏掉的目标为什么更多了？”和“从右往左看，两个分支共享同一个编码器。”检查音色、问句、数字和停顿，再生成全片。参考稿中的教学示例不作为后续视频内容。
+在本地打开 inputs/voices/review.html 核对原声与讲稿。执行 python studio.py voices。按实际读法转写并选取无重读、底噪低的自然段。用未录过的句子试合成，例如“把阈值从零点三提高到零点七，漏掉的目标为什么更多了？”和“从右往左看，两个分支共享同一个编码器。”检查音色、问句、数字和停顿，再生成全片。参考稿中的教学示例不作为后续视频内容。
+
+#### 正式男声与本地合成
+
+单人新稿全程使用 Narrator。先在仓库根目录运行以下命令。模型只需部署一次，合成和识别均在本机 CPU 运行。
+
+    python -m pip install -e ".[studio,clone]"
+    python studio.py voices
+    python -m v2.local_voice
+
+试音输出为 cache/qa/local-voice/sample.wav 和 timeline.json。检查多音字和句尾。正式制作仍走 python studio.py prepare --paper 论文ID。首次合成按句处理，保存在 cache/zh/论文ID/voices/摘要/，重复运行可复用。识别时间点按字匹配原稿，缺少的锚点用相邻时间插值，匹配低于 55% 时中止。新镜头优先使用字幕序号做触发点，历史依赖多字词的镜头需要重新校时。
+
+本地 inputs/voices/profile.json 中保留已确认的 role、status、audio、sha256 和 prompt。prompt 包含原录音截取起止秒数 start、end 与逐字文本 text。只使用经授权的录音，保留本地配置和录音一起备份。模型和声音都不随 Git 分发。
+
+在新机器恢复时，将以下模型解压到 inputs 下，保留发行目录名。
+
+- [ZipVoice INT8](https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-zipvoice-distill-int8-zh-en-emilia.tar.bz2) 同目录放入 [Vocos](https://github.com/k2-fsa/sherpa-onnx/releases/download/vocoder-models/vocos_24khz.onnx) 和 [英文词典](https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/lexicon-en-us.txt)。
+- [SenseVoice](https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17.tar.bz2) 只需 model.int8.onnx 和 tokens.txt。
+
+#### 历史双人模式
 
 以下双人录制说明仅供历史项目复现。单人参考模式仅需男声。
 
@@ -43,7 +62,7 @@ MUSE 使用 --paper muse。单人新片只写 **Narrator**。默认复用本人�
 
 1. 仅使用本人或获准持续用于 AI 配音的声音。男声主讲 Narrator 保存为 inputs/voices/male.wav，女声提问 Reporter 保存为 inputs/voices/female.wav。保留原扩展名，每种声音仅一份。文件只留本地，不入库、不进入交付包。
 2. 运行 `python studio.py voices` 校验文件、时长与峰值，人工试听首段、共同的排名问句及数字段，核对角色与实际读音。按模型选用干净片段和逐字转写，保留原件。先试合成问答，再听术语和句尾。
-3. 当前提供本地文件接口，尚未绑定参考语音合成模型。通过脚本审核后，prepare 按角色和台词生成 `cache/zh/<论文名>/voices/<摘要>/requests.json`。清单含角色、原录音路径和摘要、发音文本 text 和分句 cues。缺合成结果时停在清单，禁止直接把录音发往外部服务。
+3. 历史双人稿仍走文件交接。通过脚本审核后，prepare 按角色和台词生成 `cache/zh/<论文名>/voices/<摘要>/requests.json`。清单含角色、原录音路径和摘要、发音文本 text 和分句 cues。缺合成结果时停在清单，禁止直接把录音发往外部服务。
 4. 接入本地模型与对齐器后，按清单从 000 开始，在同目录输出 000.wav（单声道 24 kHz PCM16）与 000.json（按顺序的 [词, 起点秒, 时长秒] 数组）。合成结果的词界应包含每个意群起点和动效关键词。重新 prepare 检查词序并生成混音和双语时间轴。更换原录音须重建，按新时轴复核镜头节奏。
 
 ### 共用片头与等比原图

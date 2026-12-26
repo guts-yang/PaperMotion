@@ -57,11 +57,20 @@ def jobs(cache, refs, groups):
     """Write the whole batch first so an offline model can process it in one pass."""
     requests = [dict(role=role, reference=refs[role], text=line, cues=cues)
                 for role, line, cues in groups]
+    local = set(refs) == {'Narrator'} and Path(refs['Narrator']['path']).with_name('profile.json').exists()
+    if local:
+        from v2.local_voice import prompt
+        for request in requests:
+            request['engine'] = 'zipvoice-int8-4-sensevoice-v1'
+            request['prompt'] = prompt(request['reference'])
     data = json.dumps(requests, ensure_ascii=False, indent=2).encode('utf8')
     folder = cache / 'voices' / hashlib.sha256(data).hexdigest()[:20]
     folder.mkdir(exist_ok=True, parents=True)
     (folder / 'requests.json').write_bytes(data)
     bases = [folder / f'{i:03d}' for i in range(len(requests))]
+    if local:
+        from v2.local_voice import generate
+        generate(requests, bases)
     if any(not base.with_suffix(ext).is_file() for base in bases for ext in ('.wav', '.json')):
         raise FileNotFoundError(f"已生成本地配音清单 {folder / 'requests.json'}，待参考音色合成与词级对齐。")
     return iter(bases)
