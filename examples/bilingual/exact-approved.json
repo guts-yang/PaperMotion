@@ -1,0 +1,8 @@
+{
+  "script": "0f14ba0e8edc86d94d98373b313653fe7c5815c844cc9cb535e80661e908ebb6",
+  "paper": "inputs/Exact.pdf",
+  "pdf": "1439371a92f682d7e727c96a1a28491c34629eaf1b39f9de4d05e52b803b2a35",
+  "instruction": "用户授权免审制作，自动锁稿",
+  "voice": "Local ZipVoice 1.25x",
+  "version": "01"
+}

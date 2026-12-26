@@ -8,6 +8,7 @@ from v2.voice import synthesize
 from v2.reference_voices import references, inspect_audio, jobs, load_take
 
 ROOT=P("cache/zh")
+CLONE_SPEED = 1.25
 def read(p):return json.loads(p.read_text('utf-8-sig'))
 def save(p,v):p.write_text(json.dumps(v,ensure_ascii=False,indent=1),'utf8')
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -53,9 +54,18 @@ async def voice(group, cache, take=None):
 
 def verify_voices(cache,rows,legacy):
     solo = set(rows[0].get('references') or {}) == {'Narrator'}
+    if solo and not legacy and rows[0].get('speed', CLONE_SPEED) != CLONE_SPEED:
+        raise ValueError('Clone playback rate changed. Run prepare again.')
     expected=None if legacy else (references(solo=True) if solo else references())
     if rows[0].get('references')!=expected or (not legacy and rows[0].get('mix_sha256')!=digest(cache/'mix.wav')):
         raise ValueError('配音与当前参考录音或模式不一致，请重新 prepare')
+
+def tempo(x, factor):
+    import subprocess, imageio_ffmpeg
+    audio = subprocess.check_output([imageio_ffmpeg.get_ffmpeg_exe(),'-v','error',
+        '-f','f32le','-ar','24000','-ac','1','-i','pipe:0','-af',f'atempo={factor}',
+        '-f','f32le','pipe:1'],input=x.astype('<f4').tobytes())
+    return np.frombuffer(audio,'<f4').copy()
 
 async def prepare(paper,legacy=False):
     scenes=approved(paper)
@@ -77,13 +87,21 @@ async def prepare(paper,legacy=False):
         groups=[[list(g) for _,g in groupby(sc,key=lambda a:a[0])] for sc in scenes]
         if not legacy:
             solo = all(g[0][0] == 'Narrator' for scene in groups for g in scene)
+            if solo:
+                groups=[[[cue] for cue in sc] for sc in scenes]
             refs=references(solo=True) if solo else references()
             inspect_audio(refs)
             takes=jobs(cache,refs,[prompt(g) for scene in groups for g in scene])
+        speed = CLONE_SPEED if not legacy and solo else 1.
         for i,scene in enumerate(groups):
             start=cursor;words=[];subs=[]
             for group in scene:
                 x,w,s=await voice(group,cache,None if legacy else next(takes))
+                if speed != 1:
+                    x=tempo(x,speed)
+                    x=np.pad(x,(0,(-len(x))%400))
+                    w=[[a,round(b/speed),p] for a,b,p in w]
+                    s=[[round(t/speed),z,e] for t,z,e in s]
                 words.extend([[a,b+cursor-start] for a,b,_ in w])
                 subs.extend([[t+cursor-start,z,e] for t,z,e in s])
                 mix.append(x)
@@ -96,7 +114,7 @@ async def prepare(paper,legacy=False):
             a.setparams((1,2,24000,0,'NONE',''))
             a.writeframes((np.concatenate(mix)*32767).astype('<i2').tobytes())
         if not legacy:
-            rows[0].update(references=refs,mix_sha256=digest(cache/'mix.wav'))
+            rows[0].update(speed=speed,references=refs,mix_sha256=digest(cache/'mix.wav'))
     captions(rows)
     save(cache/'timeline.json',rows)
     print(paper,sum(r['n'] for r in rows),'frames',flush=True)

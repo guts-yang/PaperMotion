@@ -1,0 +1,93 @@
+{
+  "mode": "diagram",
+  "figures": [
+    {
+      "figure": "图三",
+      "source": "arXiv:2306.03558v1 p.6",
+      "parts": {
+        "右侧流程": "右侧流程",
+        "上排精确": "上排精确",
+        "中排强近似": "中排强近似",
+        "下排弱近似": "下排弱近似"
+      }
+    }
+  ],
+  "overview": "Figure three in this survey shows three ways to compare models.",
+  "walk": [
+    {
+      "covers": [
+        "右侧流程"
+      ],
+      "input": "半句话",
+      "operation": "经参数计算",
+      "output": "续写",
+      "action": "放大右侧流程",
+      "quote": "On the right, a prompt goes in at the top. The model uses its parameters to produce an output below."
+    },
+    {
+      "covers": [
+        "上排精确"
+      ],
+      "input": "两个分布",
+      "operation": "衡量差异",
+      "output": "零",
+      "action": "放大上排精确",
+      "quote": "The outer measure compares those distributions. Zero difference is the exact target in the top row."
+    },
+    {
+      "covers": [
+        "中排强近似"
+      ],
+      "input": "参数分布",
+      "operation": "对比阈值",
+      "output": "允许范围",
+      "action": "放大中排强近似",
+      "quote": "Retraining can be costly. The middle row allows a specified tolerance on the parameter distributions."
+    },
+    {
+      "covers": [
+        "下排弱近似"
+      ],
+      "input": "候选词",
+      "operation": "比较激活值",
+      "output": "输出端分布",
+      "action": "放大下排弱近似",
+      "quote": "The survey calls this strong approximate unlearning. The bottom row compares final activations instead."
+    }
+  ],
+  "recap": "Back to the figure. Which distributions are being compared, and how much difference is allowed?",
+  "extras": [],
+  "formulas": [
+    {
+      "source": "v1 p.6",
+      "module": "上排精确",
+      "expression": "wᵣ=A(D∖Dᵤ)",
+      "variables": {
+        "D": "全部训练材料",
+        "Du": "只有那封信",
+        "A": "训练算法",
+        "wr": "新模型的权重"
+      },
+      "terms": {
+        "∖": "从训练集里拿掉"
+      },
+      "example": "信和海报都在里面",
+      "action": "逐项点亮两条路线"
+    },
+    {
+      "source": "v1 p.6",
+      "module": "上排精确",
+      "expression": "K(P(U(A(D),D,Dᵤ)),P(A(D∖Dᵤ)))=0",
+      "variables": {
+        "U": "遗忘算法",
+        "P": "权重分布",
+        "K": "衡量两个分布差多少"
+      },
+      "terms": {
+        "=0": "差异为零"
+      },
+      "example": "信和海报都在里面",
+      "action": "逐项点亮两条路线"
+    }
+  ]
+}

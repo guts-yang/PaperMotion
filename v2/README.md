@@ -45,6 +45,8 @@ MUSE 使用 --paper muse。单人新片只写 **Narrator**。默认复用本人�
     python studio.py voices
     python -m v2.local_voice
 
+本机输入和恢复步骤见 inputs/voices/README.md，该文件随私人录音保存在本地。试音采用原速，正式单人中文片按 v2/mandarin.py 的 CLONE_SPEED（默认 1.25）保调提速，重新换算每句时间点。
+
 试音输出为 cache/qa/local-voice/sample.wav 和 timeline.json。检查多音字和句尾。正式制作仍走 python studio.py prepare --paper 论文ID。首次合成按句处理，保存在 cache/zh/论文ID/voices/摘要/，重复运行可复用。识别时间点按字匹配原稿，缺少的锚点用相邻时间插值，匹配低于 55% 时中止。新镜头优先使用字幕序号做触发点，历史依赖多字词的镜头需要重新校时。
 
 本地 inputs/voices/profile.json 中保留已确认的 role、status、audio、sha256 和 prompt。prompt 包含原录音截取起止秒数 start、end 与逐字文本 text。只使用经授权的录音，保留本地配置和录音一起备份。模型和声音都不随 Git 分发。

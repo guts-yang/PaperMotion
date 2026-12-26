@@ -96,7 +96,7 @@ def produce(name,stage,legacy=False):
         tmp.replace(out)
         save(cache/(label+'-qa.json'),stats)
         return out
-    proof={'muse':4,'unlearning':6,'openunlearning':11,'jensun':4,'uds':3,'npo':6,'simnpo':6,'altpo':3,'rethink':4,'origins':3,'verify':2,'digital':4}[name]
+    proof={'muse':4,'unlearning':6,'openunlearning':11,'jensun':4,'uds':3,'npo':6,'simnpo':6,'altpo':3,'rethink':4,'origins':3,'verify':2,'digital':4,'exact':4}[name]
     with ThreadPoolExecutor(3) as pool:
         list(pool.map(render,['intro',0,proof]))
         proofhash=signature([cache/'intro.mp4',cache/'0.mp4',cache/f'{proof}.mp4',cache/'master.wav'])

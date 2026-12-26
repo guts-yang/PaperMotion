@@ -134,5 +134,16 @@
     "source": "Springer Nature，第 58 卷，第 90 号文章",
     "url": "https://doi.org/10.1007/s10462-024-11078-6",
     "version": "图 4 和梯度上升公式按公开稿第 22、24 页讲解。https://arxiv.org/abs/2404.02062v1"
+  },
+  "exact": {
+    "keyword": "Exact-精确与近似遗忘",
+    "title": "Machine Unlearning: A Survey",
+    "authors": "Heng Xu、Tianqing Zhu、Lefeng Zhang、Wanlei Zhou、Philip S. Yu",
+    "venue": "ACM Computing Surveys",
+    "kind": "journal",
+    "published": "2023年8月",
+    "source": "ACM，第 56 卷第 1 期，第 1–36 页",
+    "url": "https://opus.lib.uts.edu.au/handle/10453/176647",
+    "version": "图 3 与公式（1）（2）取自公开稿第 6 页。https://arxiv.org/abs/2306.03558v1"
   }
 }

@@ -10,6 +10,14 @@ from v2.reference_voices import references, jobs
 
 
 class LocalVoiceTests(unittest.TestCase):
+    def test_production_tempo_preserves_pitch(self):
+        from v2.mandarin import tempo, CLONE_SPEED
+        import numpy as np
+        source = .2*np.sin(2*np.pi*330*np.arange(48000)/24000)
+        fast = tempo(source, CLONE_SPEED)
+        self.assertAlmostEqual(len(fast)/24000, 2/CLONE_SPEED, delta=.04)
+        self.assertAlmostEqual(np.argmax(abs(np.fft.rfft(fast)))*24000/len(fast),330,delta=2)
+
     def test_timing(self):
         result = SimpleNamespace(tokens=['试','音','。'], timestamps=[.1,.5,.9])
         marks = align('试录音。', result, 1)

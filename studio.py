@@ -130,7 +130,7 @@ def main():
             parser.error('Use status, prepare, preview or render with --paper')
         if args.audio!='en':
             from v2.mandarin_build import produce
-            if args.stage in ('preview','render') and args.paper not in ('openunlearning','muse','unlearning','jensun','uds','npo','simnpo','altpo','rethink','origins','verify','digital'):
+            if args.stage in ('preview','render') and args.paper not in ('openunlearning','muse','unlearning','jensun','uds','npo','simnpo','altpo','rethink','origins','verify','digital','exact'):
                 parser.error('Connect the custom Mandarin scene renderer for this paper first')
             try:
                 return produce(args.paper,args.stage,args.legacy_voices)

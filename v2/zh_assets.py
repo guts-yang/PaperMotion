@@ -9,6 +9,9 @@ def pages(name):
     save(cache/'intro.json',dict(spec,frames=LENGTH))
     doc=pdf.open('inputs/'+spec['title']+'.pdf')
     page=doc[0]
+    if name=='exact':
+        for n,rect in [(3,(84,82,403,229)),(1,(206,407,280,424)),(2,(147,599,339,618))]:
+            doc[5].get_pixmap(matrix=pdf.Matrix(8,8),clip=rect).save(cache/f'figure{n}.png')
     if name=='digital':
         for n,pn,rect in [(22,22,(141,189,472,433)),(24,24,(217,333,378,375)),(25,24,(238,417,357,462)),(26,24,(248,509,347,534))]:
             src=doc[pn-1]

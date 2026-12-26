@@ -185,5 +185,22 @@
       382,
       52
     ]
+  },
+  "exact": {
+    "title": "Exact",
+    "displayTitle": "Machine Unlearning",
+    "topic": "没读过信，怎么也知道地址？",
+    "keywords": [
+      "精确遗忘",
+      "强近似",
+      "弱近似"
+    ],
+    "year": "ACM CSUR 2023",
+    "titleBox": [
+      87,
+      91,
+      225,
+      20
+    ]
   }
 }
