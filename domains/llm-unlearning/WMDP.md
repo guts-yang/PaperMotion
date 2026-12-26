@@ -18,4 +18,4 @@
 14. 视觉｜p.2 图 1、p.6 图 7、p.8 表 1、p.19 表 2、p.22 图 14。按顺序对应镜头 02、04、05、06、07。答题卡分数顺序、机器人、折角和考官对话为教学示意。先整页再放大，第 19 页表格特写保留 Zephyr 分组与完整列头，隐藏无关题例。
 
 ## 本地复现
-从仓库根目录依次运行虚拟环境内的 Python 和 wmdp_sources.py、wmdp_prepare.py、wmdp_build.py preview。检查两段样片后用 wmdp_build.py render 合成。依赖 inputs/WMDP.pdf 和本期 cover.png。语音男声 +18%、女声 +16%，按词界映射至 60 fps，连续静音上限约 200 ms。仅在无对应音频缓存时向 Edge 在线语音提交已批准台词。保留人工批准摘要。
+从仓库根目录依次运行虚拟环境内的 Python 和 -m v2.legacy.wmdp_sources、-m v2.legacy.wmdp_prepare、-m v2.legacy.wmdp_build preview。检查两段样片后用 -m v2.legacy.wmdp_build render 合成。依赖 inputs/WMDP.pdf 和本期 cover.png。语音男声 +18%、女声 +16%，按词界映射至 60 fps，连续静音上限约 200 ms。仅在无对应音频缓存时向 Edge 在线语音提交已批准台词。保留人工批准摘要。

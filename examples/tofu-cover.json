@@ -1,9 +1,9 @@
 {
   "paper": "TOFU",
-  "headline": "AI真的能忘掉她吗？ TOFU",
+  "headline": "TOFU AI 真的能忘掉一个人吗？",
   "focus": "按虚构作者评测遗忘",
-  "visual": "像素散去的作家与手稿",
-  "layout": "左侧提问，右侧人物",
-  "source": "../inputs/cover-clean.png",
-  "sha256": "8590266b554dc0ffc722e1a96920753fb91b4f66b3d2816f6c2b4a65fa60665c"
+  "visual": "宇宙星空与高亮标题的论文首页",
+  "layout": "左侧论文简称、中文短题和关键词，右侧论文首页",
+  "source": "../inputs/tofu-cosmic.png",
+  "sha256": "983a31e54747887b36bf74c3097080f8d44fbb8402a17fed8606b4a41077f927"
 }

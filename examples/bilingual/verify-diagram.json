@@ -1,0 +1,162 @@
+{
+ "mode": "diagram",
+ "figures": [
+  {
+   "figure": "图 3",
+   "source": "v3 p.9",
+   "parts": {
+    "A": "数据提供者和请求",
+    "B": "原模型、遗忘操作和新模型",
+    "C": "上路模型信息到审核者",
+    "D": "下路目标信息到审核者"
+   }
+  },
+  {
+   "figure": "图 4",
+   "source": "v3 p.11",
+   "parts": {
+    "E": "行为与参数分支",
+    "F": "指纹",
+    "G": "隐私分析",
+    "H": "表现验证",
+    "I": "参数路线",
+    "J": "差分隐私",
+    "K": "可复现性"
+   }
+  }
+ ],
+ "overview": "Figure three in this survey shows three roles. Start on the left.",
+ "walk": [
+  {
+   "covers": [
+    "A"
+   ],
+   "input": "信",
+   "operation": "指定目标",
+   "output": "删除请求",
+   "action": "定位数据提供者和请求",
+   "quote": "The reader provides the data and identifies the letter to forget."
+  },
+  {
+   "covers": [
+    "B"
+   ],
+   "input": "原模型",
+   "operation": "执行遗忘",
+   "output": "更新模型",
+   "action": "定位原模型、遗忘操作和新模型",
+   "quote": "In the middle, the provider updates the original model."
+  },
+  {
+   "covers": [
+    "C"
+   ],
+   "input": "新模型",
+   "operation": "提取信息",
+   "output": "审核者",
+   "action": "定位上路模型信息到审核者",
+   "quote": "The auditor on the right gets evidence from that updated model."
+  },
+  {
+   "covers": [
+    "D"
+   ],
+   "input": "目标数据",
+   "operation": "指定检查对象",
+   "output": "审核者",
+   "action": "定位下路目标信息到审核者",
+   "quote": "The auditor also needs information about what was meant to be forgotten."
+  },
+  {
+   "covers": [
+    "E"
+   ],
+   "input": "验证任务",
+   "operation": "依证据分类",
+   "output": "两条路线",
+   "action": "定位行为与参数分支",
+   "quote": "Figure four divides the evidence into two families."
+  },
+  {
+   "covers": [
+    "F"
+   ],
+   "input": "目标数据",
+   "operation": "检查特征性响应",
+   "output": "指纹证据",
+   "action": "定位指纹",
+   "quote": "A fingerprint is a distinctive response pattern tied to the data."
+  },
+  {
+   "covers": [
+    "G"
+   ],
+   "input": "输出",
+   "operation": "推断或重建",
+   "output": "泄露证据",
+   "action": "定位隐私分析",
+   "quote": "Privacy analysis asks what information we can infer or reconstruct."
+  },
+  {
+   "covers": [
+    "H"
+   ],
+   "input": "目标任务",
+   "operation": "比较表现或再学习",
+   "output": "性能证据",
+   "action": "定位表现验证",
+   "quote": "Performance tests can compare outputs or measure how fast a model relearns."
+  },
+  {
+   "covers": [
+    "I"
+   ],
+   "input": "模型内部",
+   "operation": "选择验证方法",
+   "output": "两条路线",
+   "action": "定位参数路线",
+   "quote": "Back to the lower branch. It lists two kinds of parametric verification."
+  },
+  {
+   "covers": [
+    "J"
+   ],
+   "input": "随机训练",
+   "operation": "比较分布",
+   "output": "可区分性",
+   "action": "定位差分隐私",
+   "quote": "One uses differential privacy to compare distributions of model parameters."
+  },
+  {
+   "covers": [
+    "K"
+   ],
+   "input": "训练记录",
+   "operation": "重放更新",
+   "output": "过程证据",
+   "action": "定位可复现性",
+   "quote": "The other approach uses records to reproduce training steps."
+  }
+ ],
+ "formulas": [
+  {
+   "source": "arXiv v3 p.9 §2.3",
+   "module": "C",
+   "expression": "V(w′, D_f) ∈ {0, 1}",
+   "variables": {
+    "V": "作者把这个判定，写成了一个函数",
+    "w′": "第一项，是执行过遗忘操作的模型",
+    "Df": "第二项是遗忘集"
+   },
+   "terms": {
+    "1": "一表示通过验证",
+    "0": "零表示没有通过",
+    "∈": "这里只给两种判定"
+   },
+   "example": "在这个例子里，集合里只有那封信",
+   "action": "框出函数、更新模型、遗忘集，展开二元判定"
+  }
+ ],
+ "recap": "Say which letter was targeted, what was tested and what the comparison showed.",
+ "extras": []
+}

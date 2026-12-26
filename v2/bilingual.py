@@ -6,7 +6,7 @@ import re
 import wave
 from pathlib import Path
 import numpy as np
-from public_check import check_public
+from papermotion.public_check import check_public
 
 VOICES = {'Reporter':'en-US-JennyNeural', 'Narrator':'en-US-GuyNeural'}
 FPS = 60

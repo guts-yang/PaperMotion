@@ -13,11 +13,13 @@ ROLES = {'Narrator': 'male', 'Reporter': 'female'}
 FORMATS = {'.wav', '.m4a', '.flac', '.mp3', '.aac', '.ogg', '.opus'}
 
 
-def references(directory=DIRECTORY):
+def references(directory=DIRECTORY, *, solo=False):
     files = list(directory.glob('*'))
     refs = {}
     errors = []
     for role, name in ROLES.items():
+        if solo and role != "Narrator":
+            continue
         paths = [p for p in files if p.is_file() and p.stem == name and p.suffix.lower() in FORMATS]
         if len(paths) != 1:
             errors.append(f'{role} → {directory / name} 需要一份录音，找到 {len(paths)} 份')
@@ -28,6 +30,14 @@ def references(directory=DIRECTORY):
         raise ValueError('；'.join(errors))
     if len({r['sha256'] for r in refs.values()}) != len(refs):
         raise ValueError('两份参考录音内容相同，请检查男声与女声文件')
+    manifest = directory / "profile.json"
+    if manifest.exists() and "Narrator" in refs:
+        profile = json.loads(manifest.read_text("utf-8-sig"))
+        ref = refs["Narrator"]
+        if (profile.get("status") != "approved" or profile.get("role") != "Narrator"
+                or profile.get("audio") != Path(ref["path"]).name
+                or profile.get("sha256") != ref["sha256"]):
+            raise ValueError("Narrator 参考录音与确认记录不符，请核对原件")
     return refs
 
 

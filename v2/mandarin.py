@@ -52,7 +52,8 @@ async def voice(group, cache, take=None):
     return x,words,subs
 
 def verify_voices(cache,rows,legacy):
-    expected=None if legacy else references()
+    solo = set(rows[0].get('references') or {}) == {'Narrator'}
+    expected=None if legacy else (references(solo=True) if solo else references())
     if rows[0].get('references')!=expected or (not legacy and rows[0].get('mix_sha256')!=digest(cache/'mix.wav')):
         raise ValueError('配音与当前参考录音或模式不一致，请重新 prepare')
 
@@ -64,7 +65,7 @@ async def prepare(paper,legacy=False):
         src=P('cache/muse01')
         if not (src/'mix.wav').exists():
             import subprocess,sys
-            subprocess.run([sys.executable,'muse_prepare.py'],check=True)
+            subprocess.run([sys.executable,'-m','v2.legacy.muse_prepare'],check=True)
         rows=read(src/'timeline.json')
         for sc,row in zip(scenes,rows,strict=True):
             assert [z for _,_,z in sc]==[z for _,z in row['subs']]
@@ -75,7 +76,8 @@ async def prepare(paper,legacy=False):
         rows=[]; mix=[];cursor=0
         groups=[[list(g) for _,g in groupby(sc,key=lambda a:a[0])] for sc in scenes]
         if not legacy:
-            refs=references()
+            solo = all(g[0][0] == 'Narrator' for scene in groups for g in scene)
+            refs=references(solo=True) if solo else references()
             inspect_audio(refs)
             takes=jobs(cache,refs,[prompt(g) for scene in groups for g in scene])
         for i,scene in enumerate(groups):

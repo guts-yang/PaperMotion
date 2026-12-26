@@ -1,0 +1,9 @@
+{
+ "paper": "Verify",
+ "headline": "Verify 遗忘验证 模型真忘了吗？",
+ "focus": "怎样验证模型遗忘",
+ "visual": "放大镜下缺失一部分的指纹",
+ "layout": "橘红背景，左黑白粗体，右侧放大镜",
+ "source": "../inputs/verify-glass.png",
+ "sha256": "bb71784d5f5fc2db8c0c3f4c332e3b198ad60f6b9a4f6fa94f4f04b1f6008127"
+}

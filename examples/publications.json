@@ -92,5 +92,47 @@
     "published": "2025年1月",
     "source": "ACL Anthology，第 31 届国际计算语言学会议论文集，第 3732–3752 页",
     "url": "https://aclanthology.org/2025.coling-main.252/"
+  },
+  "rethink": {
+    "keyword": "Rethinking-机器遗忘的边界",
+    "title": "Rethinking machine unlearning for large language models",
+    "authors": "Sijia Liu、Yuanshun Yao、Jinghan Jia、Stephen Casper、Nathalie Baracaldo、Peter Hase、Yuguang Yao、Chris Yuhao Liu、Xiaojun Xu、Hang Li、Kush R. Varshney、Mohit Bansal、Sanmi Koyejo、Yang Liu",
+    "venue": "Nature Machine Intelligence",
+    "published": "2025年2月",
+    "source": "第 7 卷，第 181–194 页。图 1 和式 1 取自公开稿 arXiv:2402.08787v6",
+    "url": "https://doi.org/10.1038/s42256-025-00985-0",
+    "kind": "journal"
+  },
+  "origins": {
+    "keyword": "Origins-机器遗忘的起点",
+    "title": "Towards Making Systems Forget with Machine Unlearning",
+    "authors": "Yinzhi Cao、Junfeng Yang",
+    "venue": "2015 IEEE Symposium on Security and Privacy",
+    "published": "2015年5月",
+    "source": "IEEE，第 463–480 页",
+    "url": "https://doi.org/10.1109/SP.2015.35",
+    "version": "第 13 项综述为 Li 等的 Machine Unlearning: Taxonomy, Metrics, Applications, Challenges, and Prospects，IEEE TNNLS，2025。公开稿第 12 页引用原作，第 20 页讨论客户端遗忘。https://arxiv.org/abs/2403.08254v1"
+  },
+  "verify": {
+    "keyword": "Verification-遗忘验证",
+    "title": "Towards Reliable Forgetting: A Survey on Machine Unlearning Verification",
+    "authors": "Lulu Xue、Shengshan Hu、Wei Lu、Yan Shen、Dongxu Li、Peijin Guo、Ziqi Zhou、Minghui Li、Yanjun Zhang、Leo Yu Zhang",
+    "venue": "ACM Computing Surveys",
+    "kind": "journal",
+    "published": "2026年5月",
+    "source": "ACM。图 3、图 4、验证函数及表 7 按公开稿 arXiv:2506.15115v3 编号，作者署名据公开稿。",
+    "url": "https://doi.org/10.1145/3807451",
+    "version": "公开稿 https://arxiv.org/abs/2506.15115v3"
+  },
+  "digital": {
+    "keyword": "Digital-数字遗忘",
+    "title": "Digital forgetting in large language models: a survey of unlearning methods",
+    "authors": "Alberto Blanco-Justicia、Najeeb Jebreel、Benet Manzanares-Salor、David Sánchez、Josep Domingo-Ferrer、Guillem Collell、Kuan Eeik Tan",
+    "venue": "Artificial Intelligence Review",
+    "kind": "journal",
+    "published": "2025年1月",
+    "source": "Springer Nature，第 58 卷，第 90 号文章",
+    "url": "https://doi.org/10.1007/s10462-024-11078-6",
+    "version": "图 4 和梯度上升公式按公开稿第 22、24 页讲解。https://arxiv.org/abs/2404.02062v1"
   }
 }

@@ -4,7 +4,7 @@
 
 默认直接交付本地文件夹。单篇、批量和账号素材都不额外生成压缩包，除非用户明确要求。
 
-V2 成片统一由 release.py 在本地按交付日期建立目录。同日重做追加 -02、-03，保留旧版本。先在临时目录生成，两个比例和文件均通过检查后再提交到成品目录。完整视频保留原文件名，字幕已烧录。示例目录仅含以下四项。
+V2 成片统一由 v2/release.py 在本地按交付日期建立目录。同日重做追加 -02、-03，保留旧版本。先在临时目录生成，两个比例和文件均通过检查后再提交到成品目录。完整视频保留原文件名，字幕已烧录。示例目录仅含以下四项。
 
 ```text
 outputs/20261222-MUSE-机器遗忘六维评测/
@@ -14,7 +14,7 @@ outputs/20261222-MUSE-机器遗忘六维评测/
   cover-16x9.png
 ```
 
-新封面优先用 4:3 母图，打包时自动生成两个比例，复核两张实际 PNG 的文字和主体。历史 16:9 母图转 4:3 时向上下延展边缘，避免左右裁掉主标题。两种比例均按整数像素输出。发布稿包含标题、核心实验、论文出处和标签。内部 SRT、分段、诊断图和报告存于 cache。单独 preview 供审片，render 成功后清理该项目 work 目录内的 preview、evidence 和 ranking 样片。已有目录用通用打包命令只读复用，保留旧文件。
+新片从成片第 3.000 秒提取宇宙片头，输出两张独立 PNG，具体步骤见下方「封面选题与复核」。发布稿包含标题、核心实验、论文出处和标签。内部 SRT、分段、诊断图和报告存于 cache。单独 preview 供审片，render 成功后清理该项目 work 目录内的 preview、evidence 和 ranking 样片。已有目录用通用打包命令只读复用，保留旧文件。
 
 ### 发布稿和目录命名
 
@@ -31,9 +31,13 @@ outputs/20261222-MUSE-机器遗忘六维评测/
     .venv/Scripts/python studio.py preview --paper openunlearning
     .venv/Scripts/python studio.py render --paper openunlearning
 
-MUSE 使用 --paper muse。新片和重新配音均使用下面的参考录音。仅复现旧版时给 prepare、preview、render 一致追加 --legacy-voices，此时 MUSE 复用旧录音，OpenUnlearning 使用历史 Edge 声线。中文缓存位于 cache/zh/论文名。预览检查片头与实际图表，再渲染完整视频。历史英文版缓存及交付目录保留。
+MUSE 使用 --paper muse。单人新片只写 **Narrator**。默认复用本人男声，运行 voices 只检查 male。仅复现旧版时给 prepare、preview、render 一致追加 --legacy-voices，此时 MUSE 复用旧录音，OpenUnlearning 使用历史 Edge 声线。中文缓存位于 cache/zh/论文名。预览检查片头与实际图表，再渲染完整视频。历史英文版缓存及交付目录保留。
 
 ### 参考录音
+
+在本地打开 inputs/voices/review.html 核对原声与讲稿。执行 python studio.py voices。按实际读法转写并选取无重读、底噪低的自然段。用未录过的句子试合成，例如“把阈值从零点三调到零点七，漏掉的目标为什么更多了？”和“从右往左看，两个分支共享同一个编码器。”检查音色、问句、数字和停顿，再生成全片。参考稿中的教学示例不作为后续视频内容。
+
+以下双人录制说明仅供历史项目复现。单人参考模式仅需男声。
 
 打开[离线提词器](../examples/voices/read.html)或[男声稿](../examples/voices/male.txt)、[女声稿](../examples/voices/female.txt)。仅正文需要朗读。两份都是独立的录音素材，数字与场景用于试音，不能当成论文结论。每人读完整篇，预计各 4–6 分钟，时长随语速变化。用日常声线，首段连贯平稳。段间停一两秒，读错停两秒重读这一句。保持话筒距离稳定，安静环境下单人录制，保留未经处理的原件。可选 WAV，手机原始 M4A 也可，无需自行转换。
 
@@ -54,7 +58,7 @@ MUSE 使用 --paper muse。新片和重新配音均使用下面的参考录音�
 
 ## Windows 环境
 
-需要 Python 3.12、Node 24、微软雅黑和 Georgia。运行以下命令，并准备本地 inputs/TOFU.pdf、原创插画 v2/carmen.png 及无标识横屏 PNG 封面 inputs/cover-clean.png。源媒体和所有成片均不随 Git 分发。参考论文为 arXiv 2401.06121v1。摘要不一致时先核对 PDF 和图表裁切，勿直接替换批准记录。
+需要 Python 3.12、Node 24、微软雅黑和 Georgia。运行以下命令，并准备本地 inputs/TOFU.pdf、原创插画 v2/carmen.png 及宇宙片头封面母版 inputs/tofu-cosmic.png。源媒体和所有成片均不随 Git 分发。参考论文为 arXiv 2401.06121v1。摘要不一致时先核对 PDF 和图表裁切，勿直接替换批准记录。
 
 ```powershell
 python -m venv .venv
@@ -70,7 +74,7 @@ npm.cmd ci --prefix v2
 .venv/Scripts/python studio.py package
 ```
 
-review 默认仅在 cache/v2/review 下更新 JSON。--frames 在其 snapshots 目录导出诊断帧。package 仅读取现有 MP4、横屏封面和 examples/tofu-publish.json，重复执行不覆盖不同封面或不同发布稿。--folder 指定已有交付目录。其他视频可用通用命令 `python release.py 目录/视频.mp4 封面.png 发布稿.json`，每个视频使用独立交付目录。
+review 默认仅在 cache/v2/review 下更新 JSON。--frames 在其 snapshots 目录导出诊断帧。package 仅读取现有 MP4、横屏封面和 examples/tofu-publish.json，重复执行不覆盖不同封面或不同发布稿。--folder 指定已有交付目录。有宇宙片头的成片可用 `python -m v2.release 目录/视频.mp4 发布稿.json`，历史独立封面可用 `python -m v2.release 目录/视频.mp4 封面.png 发布稿.json`，每个视频使用独立交付目录。
 
 ## TOFU 历史版复现
 
@@ -86,27 +90,19 @@ prepare 校验审稿本和论文摘要、从 PDF 还原素材、按段合成并�
 
 ## 封面选题与复核
 
-新封面默认横向 **4:3**，建议 1600×1200 PNG。沿中心取 1600×900 即为 **16:9**，上下各去掉 150 像素。顶部与底部各 12.5% 仅延展背景。标题、论文名、面部、关键数字和图示尽量放在高度 17% 至 83%、宽度 5% 至 95% 内。原图不画辅助线。视频仍为 1920×1080。
+默认使用视频 00:00:03.000 的宇宙片头（60 fps 时从零计数的第 180 帧）。在 examples/openings.json 设置论文简称、中文短题、关键词和出处。片头的论文首页和高亮须在这一刻完整显示。新片无需另写 -cover.json 或生成封面插画。
 
-填写配置后先用 --prompt 生成制图提示词，再交给图像生成工具。新图在复核页同时查看原图和横屏效果。横屏有缺字、切脸或缺失关键图形时重新构图。可用 --wide 预检居中截图。正式打包会自动导出两张封面。下例借用 MUSE 的设计说明，替换为当前论文和实际候选图。
+- `studio.py preview --paper <论文ID>` 从开场样片提取两张预览图，位于 `cache/zh/<论文ID>/work/`。按 320 像素宽复核标题、论文首页、关键词、留白和边界。
+- `studio.py render --paper <论文ID>` 完成合成后，v2/release.py 从最终 MP4 重新提取两张独立 PNG。横版 `cover-16x9.png` 为 1920×1080 原帧。竖向增加画布高度后得到 `cover-4x3.png`，分辨率 1920×1440。上下各 180 像素沿用片头星空与光轨，中心逐像素校验，不裁字、不拉伸。
+- 仅重做已有宇宙片头的封面时，下面的命令会更新指定目录内的两张同名 PNG，视频和发布稿保持不变。先确认该片第 3 秒确为宇宙片头。TOFU 和 WMDP 的交付版也已加入 4.2 秒宇宙片头，使用相同的取帧流程。历史无片头版本的正文时间码需整体后移 4.2 秒。
 
 ```powershell
-.venv/Scripts/python covers.py examples/muse-cover.json --prompt
-.venv/Scripts/python covers.py examples/muse-cover.json --candidate inputs/candidate.png
-.venv/Scripts/python covers.py examples/muse-cover.json --candidate inputs/candidate.png --wide inputs/candidate-16x9.png
+.venv/Scripts/python -m v2.covers --opening "outputs/20261222-MUSE-机器遗忘六维评测/MUSE.mp4" --out "outputs/20261222-MUSE-机器遗忘六维评测"
 ```
-
-横屏导出使用 V2 的 Node Canvas，按原像素居中截取最大整数 16:9 矩形，不缩放、不覆盖已有文件。复核和打包接受宽度至少 1024 像素的 4:3 或历史 16:9 PNG。已绑定的旧封面继续使用，换图时按下面的摘要流程重新选定。
-
-1. 研究员从论文标题和核心实验写出一句独有贡献。编剧把简称和辨识度最高的关键词放进封面标题。发布文案可以另拟。导演先对比近几期，构思两种不同构图，再选一种制图。基准可以画测试维度，方法可以画关键操作，案例可以画研究对象，避免把它们固定为模板。
-2. 新建 examples/简称小写-cover.json，与同名 -publish.json 配套。参照 muse-cover.json 填写 paper（简称）、headline（图上实际文字）、focus（论文贡献）、visual（主体）、layout（构图）、source（相对配置的 PNG 路径）。初稿 sha256 留空。将原创横版 PNG 放入 inputs 下，使用独立文件名。片内插画另存，禁止让换封面改变镜头或使视频缓存失效。
-3. 执行 `python covers.py examples/muse-cover.json`。试选新图可追加 `--candidate inputs/候选.png`。打开 cache/cover-review/muse-cover.html，先隐藏说明，在 320 像素宽看图辨认论文与贡献，再显示说明核对。检查安全区、文字、证据和图形。若只换人、换色、换简称仍适用于上一篇，重做主视觉。雷达网格等示意不填虚构数据。相同构图会提醒，视觉判断由审片人完成。
-4. 选定后更新 source 和命令打印的 sha256，重跑检查。摘要仅绑定这张图，不代表脚本审批或视觉验收。已有绑定的 -publish.json 在打包时校验封面，换文件名或给 --cover 也须匹配内容。TOFU 的 studio.py、MUSE 与 WMDP 的独立构建脚本在全片渲染前读取各自配置。未配套的旧版通用发布稿仍可用 release.py。
-5. 仅换发布图不用重跑配音和渲染。直接执行 `python release.py outputs/20261222-MUSE-机器遗忘六维评测/MUSE.mp4 inputs/muse-six-way.png cache/zh/muse/muse-publish.json`，自动建立日期目录。封面、发布稿不覆盖已有的不同文件。
 
 ### 紧凑配音
 
-后续中文片沿用当前语速。已获授权的 Edge 双声线按 v2/mandarin.py 使用晓晓 Reporter +14%、云希 Narrator +12%，保持原有停顿处理。参考音色按现有自然节奏录制。TOFU 的固定时轴和历史英语片参数只适用于原片。
+新片默认由一位男声 Narrator 独立讲解。问题由主讲人自然提出并回答，不写 Reporter、换声或捧哏。先交付只含中文正文的提词稿，数字、符号和缩写写成读音。后续视频默认复用用户授权的本人男声音色，在本地按每期新稿合成，无需逐期重录。已确认的正式克隆参考音频为 inputs/voices/male.m4a，整理稿见 inputs/voices/male.txt，校对页见 inputs/voices/review.html。参考片段须避开改口并按实际声音转写。原声仅留本地，不入库、不打包、不外发。参考录音或本地模型缺失时说明状态，未经用户指定不切换到 Edge。存量成片和已批稿保留。
 
 ## 原图讲解优先
 

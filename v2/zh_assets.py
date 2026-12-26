@@ -9,6 +9,25 @@ def pages(name):
     save(cache/'intro.json',dict(spec,frames=LENGTH))
     doc=pdf.open('inputs/'+spec['title']+'.pdf')
     page=doc[0]
+    if name=='digital':
+        for n,pn,rect in [(22,22,(141,189,472,433)),(24,24,(217,333,378,375)),(25,24,(238,417,357,462)),(26,24,(248,509,347,534))]:
+            src=doc[pn-1]
+            src.get_pixmap(matrix=pdf.Matrix(7,7),clip=rect).save(cache/f'figure{n}.png')
+            src.get_pixmap(matrix=pdf.Matrix(1.5,1.5)).save(cache/f'page{n}.png')
+    if name=='verify':
+        card=pdf.open()
+        page=card.new_page(width=486,height=720)
+        page.show_pdf_page(pdf.Rect(40,65,456,369),doc,0,clip=pdf.Rect(40,65,456,369))
+        page.draw_line((46,402),(439,402),color=(0,.30,.33),width=2)
+        page.insert_text((46,454),'UNLEARNING VERIFICATION',fontname='hebo',fontsize=21,color=(0,.30,.33))
+        page.insert_text((46,495),'01    Behavioral evidence',fontname='helv',fontsize=14)
+        page.insert_text((46,525),'02    Parametric evidence',fontname='helv',fontsize=14)
+        page.insert_text((46,588),'ACM Computing Surveys   /   May 2026',fontname='hebo',fontsize=14,color=(0,.30,.33))
+        page.insert_text((46,618),'DOI  10.1145/3807451',fontname='helv',fontsize=12)
+        for n,pn,rect in [(9,9,(61,260,426,355)),(90,9,(201,461,285,479)),(11,11,(46,80,440,472)),(17,17,(43,356,444,495))]:
+            src=doc[pn-1]
+            src.get_pixmap(matrix=pdf.Matrix(7,7),clip=rect).save(cache/f'figure{n}.png')
+            src.get_pixmap(matrix=pdf.Matrix(1.5,1.5)).save(cache/f'page{n}.png')
     if name=='simnpo':
         card=pdf.open()
         page=card.new_page(width=612,height=792)
@@ -39,6 +58,16 @@ def pages(name):
                     rect=pdf.Rect(word[:4])
                     page.draw_rect((104,rect.y0-1,510,rect.y1+1),color=None,fill=(1,1,1))
     page.get_pixmap(matrix=pdf.Matrix(2,2)).save(cache/'p1.png')
+    if name=='origins':
+        survey=pdf.open('inputs/Taxonomy.pdf')
+        for n,rect in [(2,(312,58,568,184)),(10,(46,218,302,292)),(11,(45,91,304,181)),(12,(106,522,551,561))]:
+            src=(survey if n==12 else doc)[n-1]
+            src.get_pixmap(matrix=pdf.Matrix(7,7),clip=rect).save(cache/f'figure{n}.png')
+            src.get_pixmap(matrix=pdf.Matrix(1.5,1.5)).save(cache/f'page{n}.png')
+    if name=='rethink':
+        for n,rect in [(3,(90,69,519,224)),(6,(198,141,415,176))]:
+            doc[n-1].get_pixmap(matrix=pdf.Matrix(7,7),clip=rect).save(cache/f'figure{n}.png')
+            doc[n-1].get_pixmap(matrix=pdf.Matrix(1.5,1.5)).save(cache/f'page{n}.png')
     if name=='altpo':
         for n,rect in [(4,(75,74,290,218)),(6,(74,68,255,194)),(8,(303,69,531,203))]:
             doc[n-1].get_pixmap(matrix=pdf.Matrix(6,6),clip=rect).save(cache/f'figure{n}.png')

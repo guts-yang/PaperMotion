@@ -117,5 +117,73 @@
       323,
       37
     ]
+  },
+  "rethink": {
+    "title": "Rethinking",
+    "displayTitle": "Rethinking",
+    "topic": "删掉数据，模型就忘了吗？",
+    "keywords": [
+      "遗忘目标",
+      "保留损失",
+      "效果评估"
+    ],
+    "year": "Nat. Mach. Intell. 2025",
+    "titleBox": [
+      148,
+      96,
+      316,
+      38
+    ]
+  },
+  "origins": {
+    "title": "Origins",
+    "displayTitle": "2015",
+    "topic": "机器遗忘从哪开始？",
+    "keywords": [
+      "求和变换",
+      "撤回评分",
+      "重训对照"
+    ],
+    "year": "IEEE S&P 2015",
+    "titleBox": [
+      62,
+      59,
+      488,
+      23
+    ]
+  },
+  "verify": {
+    "title": "Verification",
+    "displayTitle": "Verification",
+    "topic": "模型真的忘了吗？",
+    "keywords": [
+      "删除请求",
+      "行为验证",
+      "参数验证"
+    ],
+    "year": "ACM CSUR 2026",
+    "titleBox": [
+      86,
+      90,
+      369,
+      39
+    ]
+  },
+  "digital": {
+    "title": "Digital",
+    "displayTitle": "Digital Forgetting",
+    "topic": "全都拒答就能拿满分吗？",
+    "keywords": [
+      "四类方法",
+      "梯度上升",
+      "保留能力"
+    ],
+    "year": "AI Review 2025",
+    "titleBox": [
+      115,
+      114,
+      382,
+      52
+    ]
   }
 }

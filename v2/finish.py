@@ -32,7 +32,7 @@ def qa(path,seconds,picks,frames=False):
     black,holds=[],[]
     before=None
     if frames:
-        from public_check import check_media
+        from papermotion.public_check import check_media
         check_media(path)
         directory=C/'review'/'snapshots'/path.stem
         directory.mkdir(parents=True,exist_ok=True)

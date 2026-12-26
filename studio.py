@@ -8,10 +8,10 @@ import shutil
 import sys
 
 from v2.finish import CLIPS, assemble, review
-from release import package,short_copy,clear_proofs,deliver
-from release import preflight_release
-from covers import selected_cover
-from public_check import check_public, check_media
+from v2.release import package,short_copy,clear_proofs,deliver
+from v2.release import preflight_release
+from v2.covers import selected_cover
+from papermotion.public_check import check_public, check_media
 
 C=Path('cache/v2')
 SCRIPT=Path('examples/TOFU-v2-review.md')
@@ -102,7 +102,7 @@ def main():
     if args.stage=='voices':
         from v2.reference_voices import references,inspect_audio
         try:
-            inspect_audio(references())
+            inspect_audio(references(solo=True))
         except ValueError as exc:
             parser.error(str(exc))
         return
@@ -129,8 +129,8 @@ def main():
         if args.stage not in ('prepare','status','preview','render'):
             parser.error('Use status, prepare, preview or render with --paper')
         if args.audio!='en':
-            from mandarin_build import produce
-            if args.stage in ('preview','render') and args.paper not in ('openunlearning','muse','unlearning','jensun','uds','npo','simnpo','altpo'):
+            from v2.mandarin_build import produce
+            if args.stage in ('preview','render') and args.paper not in ('openunlearning','muse','unlearning','jensun','uds','npo','simnpo','altpo','rethink','origins','verify','digital'):
                 parser.error('Connect the custom Mandarin scene renderer for this paper first')
             try:
                 return produce(args.paper,args.stage,args.legacy_voices)
@@ -150,10 +150,10 @@ def main():
             run(args.paper)
             return
         if args.paper=='muse':
-            from muse_en import build as bilingual_build
+            from v2.legacy.muse_en import build as bilingual_build
             return bilingual_build(args.stage)
         if args.paper=='openunlearning':
-            from openunlearning_en import build as openunlearning_build
+            from v2.legacy.openunlearning_en import build as openunlearning_build
             return openunlearning_build(args.stage)
         parser.error('Connect the custom scene renderer for this paper first')
     if args.stage=='review':
